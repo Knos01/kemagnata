@@ -1,99 +1,125 @@
 # Architecture
 
-- Architecture status: draft project template
-- Current system: documentation structure and checker; no application
-- Target application architecture: TBD(project)
+- Architecture status: accepted direction, implemented locally
+- Current system: complete Step 1 application, running on local Cloudflare simulators
+- Target: the same application in the owner's Cloudflare account
 - Related: [product baseline](../product/project-specification.md),
   [roadmap](../roadmap.md), [ADRs](decisions/README.md)
 
-Populate all twelve views. Label current and target state separately. A short
-"not applicable" with a reason is better than speculative infrastructure.
-
 ## 1. Introduction and goals
 
-TBD(project): Explain the product objective, stakeholders, and prioritized
-quality goals. Link requirements instead of maintaining a competing product
-specification.
+A private map of restaurants with one writer and a few readers. In order of priority: keep private
+data private, stay free and simple to run, be quick to use on a phone.
 
 ## 2. Architecture constraints
 
-TBD(project): Record binding organizational/technical constraints separately
-from proposed choices. Cover supported environments, security, budget,
-integration, and delivery restrictions that affect the architecture.
+Constraints C-001 to C-005 are in the
+[specification](../product/project-specification.md#constraints-and-confirmed-decisions). The free
+Workers plan allows 10 ms of CPU time per request, which rules out image processing and slow
+password hashing on the server.
 
 ## 3. Context and scope
 
-TBD(project): Show users and external systems, exchanged information, data
-authority, and trust boundaries. Separate the system being built from its source
-host, task tracker, development tools, and deployment environment.
+```mermaid
+flowchart LR
+    guest[Guest browser] -- secret link --> app[Kemagnata Worker]
+    owner[Owner browser] -- session cookie --> app
+    app --> d1[(D1 database)]
+    app --> r2[(R2 photos)]
+    guest -- map tiles --> ofm[OpenFreeMap]
+    owner -- map tiles --> ofm
+```
+
+The Worker is the only way to the data. Browsers are untrusted: every rule about visibility is
+applied in the Worker.
 
 ## 4. Solution strategy
 
-TBD(project): Explain the small set of design choices that address the quality
-goals and constraints. Link their ADRs and evidence dependencies. Avoid selecting
-layers, frameworks, or infrastructure without a reason.
+- One Worker with a database and a private photo store ([AD-007](decisions/AD-007-cloudflare-hosting.md)).
+- A separate, explicit guest answer instead of hiding fields in the page
+  ([AD-005](decisions/AD-005-visit-date-privacy.md)).
+- Heavy work in the browser: photo resizing ([AD-016](decisions/AD-016-photo-pipeline.md)) and
+  filtering ([AD-014](decisions/AD-014-client-side-filters.md)).
 
 ## 5. Building-block view
 
-TBD(project): Describe each meaningful component's responsibility, public
-interfaces, dependencies, data ownership, runtime interactions, deployment
-location, and quality/security considerations. Keep cohesive boundaries and
-explicit dependency direction.
-
-Put each component's stable identifier in backticks in the first column; ADRs
-and the OD register refer to it. Once a component has its own directory, link
-its README under `Module docs`, following
-[module documentation](../guides/module-docs.md).
-
 | Component | Responsibility / interface | Dependencies / data owner | Module docs | Current vs target |
 | --- | --- | --- | --- | --- |
+| `web` | `src/web`: pages for guests and owner | `shared`, the Worker's API, OpenFreeMap | none yet | implemented |
+| `worker` | `src/worker`: API, access rules, photo cleaning | `shared`, `database`, `photo-store` | none yet | implemented |
+| `shared` | `src/shared`: data shapes and rules without I/O | none | none yet | implemented |
+| `database` | D1 tables created by `migrations/` | owns places, visits and photo records | none yet | local only |
+| `photo-store` | Private R2 bucket with JPEG files named by photo id | owns photo files | none yet | local only |
+
+`web` and `worker` do not import each other. The code is small enough to read directly, so no
+module has its own README.
 
 ## 6. Runtime view
 
-TBD(project): Show representative success and failure sequences, authorization,
-ordering, transactions, concurrency, idempotency, timeouts, retry, and recovery.
-Link user journeys and behavioral contracts. Explain where external effects and
-authoritative state changes occur.
+```mermaid
+sequenceDiagram
+    participant G as Guest
+    participant W as Worker
+    participant D as D1
+    participant R as R2
+    G->>W: GET /api/s/{token}/places
+    W->>W: compare token
+    W->>D: places, visits, photos
+    W->>W: keep recommended, compute "recent", copy public fields
+    W-->>G: public places
+    G->>W: GET /api/s/{token}/photos/{id}
+    W->>D: is its place recommended?
+    W->>R: read file
+    W-->>G: JPEG without dates
+```
+
+- **Photo upload:** the file is stored first, then its record. If the record fails, the file is
+  removed.
+- **Place deletion:** records go first in one transaction, then files. If file deletion fails, an
+  unreachable file remains in the private bucket.
+- **Concurrent edits:** the last save wins. There is one writer.
 
 ## 7. Deployment view
 
-TBD(project): Describe actual and planned processes, machines/services,
-installation, networking, storage, secrets, trust zones, and supported platforms.
-A code module is not necessarily a deployment unit. Do not claim a service or
-installer exists before it is implemented and checked.
+Target: one Worker serving static files and `/api/*`, one D1 database and one R2 bucket in the
+owner's account, with three Worker secrets. Nothing is deployed yet. Follow
+[the deployment runbook](../operations/deploy.md). Development uses Wrangler's local simulators.
 
 ## 8. Cross-cutting concepts
 
-TBD(project): Cover validation, identity, permissions, configuration, structured
-logging/correlation, privacy, error handling, versioning, persistence/migrations,
-testing, and observability where relevant. Define shared concepts without
-duplicating component-specific details; those belong in the module's
-documentation, linked from section 5.
+- **Access:** see [AD-002](decisions/AD-002-secret-link-access.md) and
+  [AD-003](decisions/AD-003-owner-login.md). Missing secrets stop the application.
+- **Privacy:** guest data is built field by field; hidden data never reaches the page.
+- **Validation:** Zod schemas at the API and constraints in the database.
+- **Browser protection:** a strict Content-Security-Policy in `public/_headers`, plus an origin
+  check on form-like requests.
+- **Logging:** only `request_failed` with the error message. No addresses, tokens or place data.
+- **Errors:** the API answers with a status and a short English message; the page explains in
+  Italian what to do.
 
 ## 9. Architecture decisions
 
-Use the [ADR index](decisions/README.md) and [record template](decisions/adr-template.md).
-TBD(project): Create consequential project decisions with alternatives,
-consequences, status, due boundary, and evidence. An accepted decision can remain
-unimplemented.
+See the [ADR index](decisions/README.md).
 
 ## 10. Quality requirements
 
-TBD(project): Define prioritized `QA-NNN` scenarios with a stimulus, environment,
-required response, measurable observation, and verification method. Mark targets
-unmeasured until evidence exists.
-
 | ID | Stimulus / environment | Required response | Verification / status |
 | --- | --- | --- | --- |
+| QA-001 | A guest reads everything the API offers | No visit date, private note, hidden place, hidden photo or photo metadata | API tests; passing locally |
+| QA-002 | Someone without a valid session calls any owner address | Status 401 and no change | API tests on every owner route; passing locally |
+| QA-003 | A change is pushed to the public repository | It contains no secret and no real personal data | Diff review before each push; not automated |
+| QA-004 | A guest opens the link on a phone | Map and list are usable at phone size | Browser test at phone size; not tried on a real phone |
 
 ## 11. Risks and technical debt
 
-TBD(project): State feasibility gaps, failure/security risks, known drift, and
-deliberate tradeoffs. Link an OD, experiment, issue, or step that owns resolution.
-Separate existing debt from hypothetical concerns.
+- The secret link can be forwarded ([AD-002](decisions/AD-002-secret-link-access.md)).
+- "Visited recently" can reveal an approximate date to someone who watches it daily
+  ([AD-005](decisions/AD-005-visit-date-privacy.md)).
+- OpenFreeMap has no service guarantee ([AD-012](decisions/AD-012-maplibre-and-openfreemap.md)).
+- Google's export does not document a link between photos and places (OD-006 in the
+  [register](../open-decisions.md)).
+- No automatic backup exists (OD-005).
 
 ## 12. Glossary
 
-Use the [domain glossary](../product/glossary.md) for shared terms.
-TBD(project): Add architecture-specific terms here only when needed; link rather
-than redefine domain terms.
+See the [domain glossary](../product/glossary.md).

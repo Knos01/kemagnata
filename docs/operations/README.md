@@ -1,19 +1,16 @@
 # Operations
 
-No application runtime is supplied by this template. There is no installed
-service, deployment, health endpoint, backup job, or rollback command to run.
+Nothing is deployed yet.
 
+- [Deployment runbook](deploy.md): first deployment, updates, secrets and rollback.
 - [Runbook template](runbook-template.md)
 
-During initialization, identify required operational concerns and mark them
-planned. As implementation lands, add verified runbooks for relevant setup,
-configuration/identity, start/stop/health, safe retries, recovery, backup/restore,
-retention, upgrades/rollback, and release procedures.
+## Backup and recovery
 
-Each runbook names its environment, privileges, data boundaries, preconditions,
-actual commands, expected observations, failure paths, cleanup/rollback, and
-verification evidence. Never publish intended syntax as an installed command.
+Planned, not yet tried; the schedule is open as OD-005 in the [register](../open-decisions.md).
 
-Keep secrets, native sessions, private datasets, and raw provider output out of
-examples and evidence. Distinguish a local process restart from a demonstrated
-backup restore or disaster-recovery test.
+- **Data:** on the free plan, Cloudflare documents recovery of a D1 database to any minute of the
+  last seven days. For an own copy, run
+  `pnpm wrangler d1 export kemagnata --remote --output exports/kemagnata.sql`. The `exports/`
+  folder is ignored by Git, and the file contains every private note and visit date.
+- **Photos:** no backup exists. The app stores reduced copies; keep the originals on the phone.

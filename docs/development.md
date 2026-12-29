@@ -1,33 +1,27 @@
 # Development and documentation checks
 
-This checkout supplies documentation and a Python standard-library checker.
-It does not supply application code, a package manager, or a chosen stack.
+## Set up
+
+Node.js 22 or newer and pnpm are required; Python 3.11 or newer runs the documentation checker.
+Follow [the quick start](../README.md#try-it-locally). Local data lives in `.wrangler/`; delete that
+folder to start again.
+
+`pnpm dev` builds the pages once and serves everything on one address. While editing pages, run
+`pnpm dev:web` in a second terminal and reload the browser after each save.
 
 ## Current commands
 
-Use Python 3.11 or newer. No Python package installation is required.
+| Command | Checks |
+| --- | --- |
+| `pnpm test` | Rules and API |
+| `pnpm build`, then `pnpm test:e2e` | Guest and owner journeys. First run `pnpm exec playwright install chromium` |
+| `pnpm check:types` | Types of Worker, pages and tests |
+| `pnpm check:format` | Formatting; `pnpm format` fixes it |
+| `python scripts/check_docs.py --initialized` | Documentation structure and links |
+| `git diff --check` | Whitespace |
 
-```sh
-python3 scripts/check_docs.py
-git diff --check
-```
-
-After changing the checker, run its behavior tests:
-
-```sh
-python3 -m unittest discover -s scripts -p 'test_*.py'
-```
-
-After initializing a derivative application's concrete baseline:
-
-```sh
-python3 scripts/check_docs.py --initialized
-```
-
-The initialized mode additionally rejects remaining `TBD(project)` fields in
-the concrete product, arc42, roadmap, and Step 0 documents. Replace unknown
-fields with a linked OD and honest status, not an invented answer. This mode
-does not decide whether the owner accepted the result.
+After changing the documentation checker, also run
+`python -m unittest discover -s scripts -p "test_*.py"`.
 
 ## What the checker covers
 
@@ -74,61 +68,21 @@ still applies, or an old result supports today's claim. Review those using the
 
 ## Hosted CI
 
-[The documentation workflow](../.github/workflows/docs.yml) runs the checker
-and committed whitespace checks on pushes to `main`, PRs targeting `main`,
-and manual dispatch. It uses read-only contents permission, disables persisted
-checkout credentials, pins its checkout action by commit SHA, and needs no
-owner secrets or private accounts.
-
-It does not install branch protection, metadata enforcement, Git hooks, harness
-permission rules, or application test jobs. A workflow definition and an actual
-successful run are separate facts. The project owner decides which checks
-become required and verifies the live settings in explicit setup work.
-
-## Add project-specific development guidance
-
-TBD(project): Once the initial scaffold is selected and implemented, document
-verified prerequisites, pinned toolchains/dependencies, actual build/run/lint/
-test/evaluation commands, test layout, fixtures, and local/hosted gate mapping.
-
-Keep unit, contract/fake, real integration, and E2E boundaries explicit. Some
-gates may require owner-controlled hardware, accounts, installed services, or
-real models. Report those as local gates with exact results; do not replace
-their dependencies and retain the same acceptance claim.
-
-Language-specific docstrings, source layout, logging implementation, coverage
-policies, and cross-platform support belong to the initialized project's
-accepted choices. Planned commands must remain visibly planned.
+[The documentation workflow](../.github/workflows/docs.yml) checks documents and whitespace.
+[The application workflow](../.github/workflows/app.yml) runs static checks, tests and browser tests
+as separate jobs. Both have read-only permissions and no secrets. CI does not deploy, and no branch
+protection is installed.
 
 ## Project test strategy
 
-During initialization or adoption, the agent proposes a concise strategy based
-on requirements, architecture, risks, and existing tests. Explain the recommended
-approach, meaningful alternatives, costs, and evidence limits. Suite layout,
-tools, and thresholds follow the project; the foundation supplies the outline.
+Decided in [AD-020](arc42/decisions/AD-020-test-strategy.md).
 
-TBD(project): Replace this outline with the project's strategy and linked
-decisions. Keep commands planned until they can be verified.
+- `tests/unit`: rules without I/O, such as recency, filters and photo cleaning.
+- `tests/api`: the real Worker code on local `workerd`, D1 and R2, with fixed test secrets.
+- `tests/e2e`: the built app in Chromium at desktop and phone size, on a fresh local database with
+  the invented places of `scripts/seed.sql`.
 
-1. **Behavior and risk:** identify critical journeys, invariants, failure/recovery
-   paths, and observable assertions. Include regressions for relevant defects.
-2. **Verification boundaries:** select the levels needed, such as unit, contract,
-   real integration, E2E, or model evaluations. State actual dependencies, where
-   fakes are appropriate, and what each result can establish.
-3. **Organization and reliability:** follow the language/ecosystem's conventions;
-   describe test placement, fixtures, isolation, deterministic inputs, cleanup,
-   and useful failure diagnostics. Keep assertions focused on behavior.
-4. **Execution and evidence:** document verified commands, local/CI placement,
-   required environments, revision identity, outcomes, and skipped/not-run gates.
-5. **Acceptance and tradeoffs:** propose required checks and accepted gaps.
-   Choose coverage targets or advanced techniques only when justified by risk
-   and maintenance cost; no universal directory tree or numeric threshold applies.
-
-The owner decides material guarantees, accepted risks, and required gates.
-The agent handles reversible details within existing authorization. Record
-agreed choices here and unresolved items in the
-[OD register](open-decisions.md) with a deadline before they are relied on.
-Use an ADR when the choice has significant architectural consequences.
+A change that affects what guests receive needs an API test that compares the complete answer.
 
 ### Test-first behavior changes
 

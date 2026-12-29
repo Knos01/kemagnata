@@ -27,9 +27,8 @@ committing; never use `--no-verify` or bypass installed checks.
 
 The initial creation of an empty repository is a documented bootstrap exception:
 a seed/default-branch commit is needed before PRs exist. This exception does not
-authorize later direct-to-main development. FounDaTionZy's initial publication
-is that bootstrap; derivative projects should open their initialization change
-as a PR against the template's existing default branch.
+authorize later direct-to-main development. Kemagnata's first
+version is that exception ([AD-024](docs/arc42/decisions/AD-024-delivery-authority.md)).
 
 ## Pull requests
 
@@ -58,8 +57,7 @@ git diff --check
 When the change touches the checker, also run
 `python3 -m unittest discover -s scripts -p 'test_*.py'`.
 
-Application-specific commands are added to [development](docs/development.md)
-only after the chosen scaffold exists and the commands have been verified.
+Application checks are listed in [development](docs/development.md).
 A structural check is not an application test or owner acceptance.
 
 Step closure follows [the sequencing rules](docs/roadmap/sequencing-and-done.md).
@@ -73,9 +71,6 @@ authorized change if acceptance is recorded.
 Keep private material out of public changes. Check the actual diff and artifacts,
 not only ignore patterns. Never copy personal configuration or provider sessions.
 
-FounDaTionZy is [MIT-licensed](LICENSE); preserve that notice for reused template
-material. The template does not choose a license for a derivative application's
-new code. Select and record the project's license before claiming it is
-available under one. A public
-repository is a visibility setting; its files and publication history must be
-reviewed for the audience you intend.
+Kemagnata is [MIT-licensed](LICENSE), like the FounDaTionZy material it reuses
+([AD-023](docs/arc42/decisions/AD-023-license.md)). Keep both notices. A public
+repository is a visibility setting; review files and history for that audience.

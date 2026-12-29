@@ -1,10 +1,16 @@
 # Domain glossary
 
-Project vocabulary: TBD(project). Define terms once and reuse them in
-requirements, code, schemas, workflows, and operational messages.
-
 | Term | Meaning | Authority / related requirement |
 | --- | --- | --- |
-
-Do not import finance, orchestration, provider, or platform terms unless the
-new application actually needs them. Distinguish overloaded terms explicitly.
+| Place | Somewhere the owner ate: a name, a position and optional details. | FR-003 |
+| Visit | One meal at a place on one date. A place can have many. | FR-008 |
+| Verdict | The owner's single judgement of a place: recommended, not convinced or to judge. | FR-004 |
+| Recommended | The verdict that shares a place with guests. It is chosen, never derived from stars. | FR-004 |
+| Visited recently | The latest visit is less than six calendar months old. | FR-005 |
+| Review | The text about a place that guests can read when it is recommended. | FR-002 |
+| Private note | Text about a place or a visit that only the owner can read. | FR-005 |
+| Occasion | What a place is good for, from a short fixed list. | FR-007 |
+| Tag | A free label chosen by the owner. | FR-007 |
+| Owner | The one person who writes and sees everything. | FR-003 |
+| Guest | Anyone who opens the secret link. | FR-001 |
+| Secret link | The address that lets guests in. Whoever has it can forward it. | FR-001 |

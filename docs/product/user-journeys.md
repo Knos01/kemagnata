@@ -1,17 +1,40 @@
 # User journeys
 
-Project journeys: TBD(project). Use stable `J-NNN` IDs and link each journey
-to requirements in [the baseline](project-specification.md).
+Requirements are in [the baseline](project-specification.md).
 
-For each real journey, describe:
+## J-001: A friend looks for a place to eat
 
-1. Actor, goal, authority, and preconditions.
-2. Trigger and normal user-visible steps.
-3. System decisions and authoritative data changes.
-4. Success outcome and acceptance evidence.
-5. Validation failures, unavailable dependencies, and denied operations.
-6. Interruption, retry, duplication, correction, and recovery where applicable.
+Requirements: FR-001, FR-002, FR-006, FR-007.
 
-Include at least one normal path and the important exception/recovery paths.
-Do not document only the attractive demo. Mark illustrative examples explicitly;
-they are not accepted application behavior.
+1. The friend opens the secret link received from the owner.
+2. The map shows every recommended place; the list shows the same places.
+3. Filters and search narrow both together.
+4. A place opens with review, photos, options and a link to Google Maps.
+
+A changed or wrong link explains that a new one is needed. If nothing matches, the page
+suggests fewer filters. If the map service fails, the list keeps working.
+
+## J-002: The owner records a meal
+
+Requirements: FR-003, FR-004, FR-005, FR-008, FR-009.
+
+1. The owner logs in and chooses "Aggiungi posto".
+2. A name and a position are enough. The position comes from a tap on the map, the phone, or a
+   pasted Google Maps link.
+3. Without a verdict the place stays private as "Da giudicare".
+4. Visits and photos are added from the saved place.
+
+A failed save keeps the form as it was. A photo that cannot be read is named and skipped.
+A visit in the future is refused.
+
+## J-003: The owner corrects or removes something
+
+Requirements: FR-003, FR-004, FR-008, FR-009.
+
+Every field, visit and photo can be changed or deleted. Deletion asks for confirmation and
+cannot be undone in the app. Changing the verdict hides a place from guests at once.
+
+## J-004: The owner revokes the link
+
+Requirement: FR-001. The owner replaces the secret as described in
+[the deployment runbook](../operations/deploy.md#change-a-secret). Every old link stops working.

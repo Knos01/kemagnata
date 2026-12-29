@@ -1,8 +1,7 @@
 # Documentation map
 
-**Repository mode: uninitialized project template.** Method guides and the
-structural checker are usable; project documents still contain explicit
-`TBD(project)` fields. The [roadmap](roadmap.md) owns delivery status.
+This repository holds Kemagnata, built on the FounDaTionZy documentation foundation. The
+[roadmap](roadmap.md) owns delivery status.
 
 ## Required reading order
 
@@ -122,11 +121,7 @@ their age or current pointer does not establish evidence validity or authority.
 An accepted decision is not implementation evidence. A passing check is not owner
 acceptance. A completed step does not start the next step automatically.
 
-## Template fields and checks
-
-`TBD(project)` marks concrete fields the initialization agent must replace.
-Reusable record templates intentionally describe how to write future records.
-There are no invented application requirements, ADR approvals, or results.
+## Checks
 
 See [development](development.md) for what the checker verifies and what remains
 human review. Keep all new Markdown documents discoverable from these indexes.

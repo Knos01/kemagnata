@@ -1,0 +1,98 @@
+<script lang="ts">
+  import type { GuestPlace, OwnerPlace } from "../../shared/place";
+  import { ownerApi } from "../api";
+  import { cityAndCountry, price, VERDICT_LABELS } from "../labels";
+  import PhotoUpload from "./PhotoUpload.svelte";
+  import Visits from "./Visits.svelte";
+
+  interface Props {
+    place: GuestPlace | OwnerPlace;
+    photoUrl: (id: string) => string;
+    onback: () => void;
+    onedit: () => void;
+    onchanged: () => Promise<void>;
+    ondeleted: () => void;
+  }
+  let { place, photoUrl, onback, onedit, onchanged, ondeleted }: Props = $props();
+
+  const owned = $derived("verdict" in place ? place : null);
+  const directions = $derived(
+    `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`,
+  );
+  const options = $derived(
+    [
+      place.vegetarianOptions && "opzioni vegetariane",
+      place.veganOptions && "opzioni vegane",
+      ...place.occasions,
+      ...place.tags,
+    ].filter(Boolean),
+  );
+  let error = $state("");
+
+  async function attempt(action: () => Promise<unknown>, after: () => void | Promise<void>) {
+    error = "";
+    try {
+      await action();
+      await after();
+    } catch {
+      error = "Modifica non salvata. Controlla la connessione e riprova.";
+    }
+  }
+
+  function removePlace() {
+    if (confirm(`Eliminare "${place.name}" con le sue visite e foto? Non si può annullare.`)) {
+      void attempt(() => ownerApi.deletePlace(place.id), ondeleted);
+    }
+  }
+
+  function removePhoto(id: string) {
+    if (confirm("Eliminare questa foto? Non si può annullare.")) {
+      void attempt(() => ownerApi.deletePhoto(id), onchanged);
+    }
+  }
+</script>
+
+<article>
+  <button class="back" onclick={onback}>Tutti i posti</button>
+  <h2>{place.name}</h2>
+  <p class="details">
+    {[place.cuisine, cityAndCountry(place), place.priceLevel && price(place.priceLevel)]
+      .filter(Boolean)
+      .join(", ")}
+  </p>
+  {#if owned && owned.verdict !== "recommended"}
+    <p class="stamp">{VERDICT_LABELS[owned.verdict]}, lo vedi solo tu</p>
+  {/if}
+  {#if place.visitedRecently}<p class="fresh">Visitato di recente</p>{/if}
+
+  {#if place.photos.length > 0}
+    <ul class="photos">
+      {#each place.photos as photo, index (photo.id)}
+        <li>
+          <img src={photoUrl(photo.id)} alt={`${place.name}, foto ${index + 1}`} loading="lazy" />
+          {#if owned}<button onclick={() => removePhoto(photo.id)}>Elimina foto</button>{/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
+  {#if place.review}<p class="review">{place.review}</p>{/if}
+  {#if options.length > 0}<p class="options">{options.join(", ")}</p>{/if}
+  <p><a href={directions} target="_blank" rel="noreferrer">Apri in Google Maps</a></p>
+
+  {#if owned}
+    {#if owned.privateNote}
+      <section class="private">
+        <h3>Nota privata</h3>
+        <p class="review">{owned.privateNote}</p>
+      </section>
+    {/if}
+    <PhotoUpload placeId={owned.id} visitId={null} {onchanged} />
+    <Visits place={owned} {onchanged} />
+    <p class="error" role="alert">{error}</p>
+    <div class="actions">
+      <button class="primary" onclick={onedit}>Modifica</button>
+      <button class="danger" onclick={removePlace}>Elimina posto</button>
+    </div>
+  {/if}
+</article>

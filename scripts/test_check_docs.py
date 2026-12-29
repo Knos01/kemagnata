@@ -80,7 +80,7 @@ class Fixture:
     def write(self, name: str, text: str) -> None:
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
 
     def read(self, name: str) -> str:
         return (self.root / name).read_text(encoding="utf-8")
@@ -116,7 +116,8 @@ class CheckerTestCase(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         root = Path(self._tmp.name) / "repo"
         shutil.copytree(REPO, root, ignore=shutil.ignore_patterns(
-            ".git", "__pycache__", "*.pyc"))
+            ".git", "__pycache__", "*.pyc", *check_docs.SKIP_DIRS, ".wrangler", ".dev.vars",
+            "test-results"))
         self.fixture = Fixture(root)
 
     def tearDown(self) -> None:

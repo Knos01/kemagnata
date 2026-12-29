@@ -1,0 +1,19 @@
+import { expect, test } from "vitest";
+import { parseCoordinates } from "../../src/shared/coordinates";
+
+test.each([
+  ["45.4642, 9.19", 45.4642, 9.19],
+  ["-33.86,151.2", -33.86, 151.2],
+  ["https://www.google.com/maps/@45.4,9.1,17z", 45.4, 9.1],
+  ["https://www.google.com/maps?q=45.4%2C9.1", 45.4, 9.1],
+  // The pin wins over the centre of the view.
+  ["https://www.google.com/maps/place/X/@45.1,9.2,17z/data=!3m1!4b1!3d45.5!4d9.6", 45.5, 9.6],
+])("reads a position from %s", (text, lat, lng) => {
+  expect(parseCoordinates(text)).toEqual({ kind: "found", coordinates: { lat, lng } });
+});
+
+test("explains short links and rejects anything else", () => {
+  expect(parseCoordinates("https://maps.app.goo.gl/abc").kind).toBe("short-link");
+  expect(parseCoordinates("trattoria").kind).toBe("not-found");
+  expect(parseCoordinates("120, 9").kind).toBe("not-found");
+});

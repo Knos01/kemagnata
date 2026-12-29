@@ -1,75 +1,86 @@
 # Project specification
 
-- Product: TBD(project)
-- Updated: TBD(project)
-- Baseline status: draft; not owner accepted
-- Implementation status: no application implementation supplied by the template
-- Owner/decision authority: TBD(project)
-
-This is the consolidated product baseline. Preserve the full set of requirements
-from the owner's discussion, including exceptions and non-goals. Focused docs
-and contracts link back here.
+- Product: Kemagnata
+- Updated: 2026-12-29
+- Baseline status: summary accepted by the owner; see [acceptance](#open-questions-and-acceptance)
+- Implementation status: owned by the [roadmap](../roadmap.md)
+- Owner/decision authority: the repository owner
 
 ## Problem, users, and success
 
-TBD(project): Describe the current problem, intended users/stakeholders, their
-authority, and the observable result that makes the application useful.
+The owner's restaurant memories are scattered in Google Maps reviews and photos. Friends ask for
+advice, and there is no easy way to filter, complete or share them. The project succeeds when the
+owner can answer "where should I eat in…?" by sending one link.
+
+Users are one **owner**, who writes and sees everything, and **guests**, who read recommended
+places.
 
 ## First-release scope
 
-TBD(project): State essential capabilities, supported environments/interfaces,
-data ownership, and what the first release promises.
+Map, list, filters, place detail and manual input. Import from Google Maps follows in the next
+step. Works on current phone and computer browsers.
 
 ## Requirements
 
-Assign stable `FR-NNN` IDs. Each real row states a behavior, source/status, and
-observable acceptance condition. Do not fill this table with invented features.
+All rows come from the owner's answers of 2026-12-29 unless noted.
 
 | ID | Requirement | Source / confirmation status | Acceptance condition |
 | --- | --- | --- | --- |
-
-TBD(project): Add confirmed requirements and separately labeled proposals.
+| FR-001 | Guests enter with a secret link, without an account. | confirmed | The right link opens the map; any other link shows nothing. |
+| FR-002 | Guests see recommended places with review, photos and details. | confirmed | Other places and their photos are never in an answer to a guest. |
+| FR-003 | The owner logs in and creates, edits and deletes places. Only name and position are required. | confirmed | A place with just these two is saved; without login every owner request is refused. |
+| FR-004 | Each place has one verdict: recommended, not convinced, or to judge. | confirmed | New places start as to judge. |
+| FR-005 | Visit dates and private notes are visible to the owner only. Guests may see "visited recently" for a latest visit less than six months old. | confirmed | No guest answer contains a date or a private note. |
+| FR-006 | World map and list on one website that works on phone and computer. | confirmed | Both show the same filtered places. |
+| FR-007 | Text search and filters by country, city, cuisine, price, occasion, tag, vegetarian options and vegan options. | confirmed | Every filter narrows map and list. |
+| FR-008 | A place can have several visits, each with date, note and photos. | confirmed | Visits can be added, corrected and removed. |
+| FR-009 | Photos of food and venue, without hidden date or position. | confirmed | A stored photo contains no metadata. |
+| FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed, Step 2 | A repeated import changes nothing that already exists. |
 
 ## Domain rules and authority
 
-TBD(project): Define invariants, calculations, lifecycle rules, who owns each
-fact, who can authorize actions, and how conflicts are resolved. Link the
-[glossary](glossary.md) and relevant workflow contracts.
+- The verdict decides visibility ([AD-004](../arc42/decisions/AD-004-verdicts-and-visibility.md)).
+- The project's data wins over Google Maps ([AD-006](../arc42/decisions/AD-006-project-owns-the-data.md)).
+- Visit dates use the Rome calendar ([AD-005](../arc42/decisions/AD-005-visit-date-privacy.md)).
+
+Terms are defined in the [glossary](glossary.md).
 
 ## Journeys and failure behavior
 
-TBD(project): Link [user journeys](user-journeys.md). Cover invalid input,
-permission failures, partial work, interruption/retry, correction, and recovery
-where relevant.
+See [user journeys](user-journeys.md).
 
 ## Data and integrations
 
-TBD(project): Describe sources, ownership, privacy, access, retention,
-import/export, backup/recovery, external capabilities, and identity boundaries.
-Name required behavior before proposing a vendor.
+The owner's places, visits, notes and photos are personal data and stay in the owner's Cloudflare
+account. OpenFreeMap serves the map background and receives no place data. Google Maps receives
+coordinates only when someone follows a place's Google Maps link. Backup is described in
+[operations](../operations/README.md).
 
 ## Quality requirements
 
-TBD(project): Link measurable `QA-NNN` scenarios in
-[arc42 section 10](../arc42/README.md#10-quality-requirements). State conditions
-and observable outcomes; do not invent unmeasured numerical targets.
+See [arc42 section 10](../arc42/README.md#10-quality-requirements).
 
 ## Constraints and confirmed decisions
 
-TBD(project): Record owner constraints such as platforms, budget, connectivity,
-licensing, deadlines, or existing technical commitments. Link accepted ADRs.
-Recommendations remain proposed until accepted.
+| ID | Constraint |
+| --- | --- |
+| C-001 | Running costs are zero, within free plans. A domain is optional. |
+| C-002 | The repository is public from the first day and contains nothing sensitive. |
+| C-003 | The owner delegates design choices; each is recorded as an ADR. |
+| C-004 | The name is Italian, playful and contains a K. |
+| C-005 | The project follows the FounDaTionZy foundation. |
 
 ## Non-goals and deferred work
 
-TBD(project): Distinguish permanently excluded behavior from later work.
-Explain deferrals and link the roadmap. Do not let deferred features become
-implicit prerequisites of the first release.
+- Free-form questions answered by AI: deferred to [Step 3](../roadmap/step-3-free-form-questions.md).
+- Several owners, guest accounts, comments and ratings by others: not planned.
+- Writing back to Google Maps, native apps and offline input: not planned.
 
 ## Open questions and acceptance
 
-TBD(project): Link the [OD register](../open-decisions.md), list the decisions
-due before the next step, and define how the owner will review this baseline.
+Open questions are in the [register](../open-decisions.md).
 
-Owner acceptance: not recorded. Record date, exact scope, limits, and a safe
-reference to actual owner direction before changing this statement.
+On 2026-12-29 the owner answered four rounds of questions, received a summary of these
+requirements, and told the agent to start and proceed without further questions. That accepts
+the summary and delegates the remaining choices. The owner has not reviewed this document line
+by line.

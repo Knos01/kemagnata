@@ -1,8 +1,9 @@
 # Repository Instructions
 
-These instructions apply throughout this repository. FounDaTionZy is initially a
-documentation template with a working structural checker. No application stack,
-implementation, deployment, or owner acceptance is implied by its presence.
+These instructions apply throughout this repository. It holds Kemagnata, a private
+map of restaurants (TypeScript, Svelte, Cloudflare Workers), built on the
+FounDaTionZy documentation foundation. The [roadmap](docs/roadmap.md) shows the
+active step.
 
 ## Read before acting
 
@@ -19,6 +20,26 @@ it. See [module documentation](docs/guides/module-docs.md).
 
 For initial setup, follow [the bootstrap guide](docs/guides/bootstrap.md).
 For an existing project, also follow [the adoption guide](docs/guides/adoption.md).
+
+## Kemagnata project constraints
+
+- **Every choice gets an ADR.** The owner asked for a record of each choice,
+  including libraries and design. State whether the owner or the agent decided
+  ([index](docs/arc42/decisions/README.md)). This is stricter than the general
+  rule below.
+- **Guest data is an allowlist.** Anything a guest can receive is a field of
+  `GuestPlace`. Adding one needs an owner decision. Visit dates, private notes and
+  places that are not recommended never leave the Worker for a guest
+  ([AD-004](docs/arc42/decisions/AD-004-verdicts-and-visibility.md),
+  [AD-005](docs/arc42/decisions/AD-005-visit-date-privacy.md)).
+- **Public repository.** Never commit or mention real places, visits, reviews,
+  photos, exports, secrets, the secret link or the deployed address. Use invented
+  examples. Commit with the GitHub noreply address
+  ([AD-022](docs/arc42/decisions/AD-022-public-repository-hygiene.md)).
+- **Owner-only actions.** Merging, deploying, cloud resources, production secrets
+  and purchases ([AD-024](docs/arc42/decisions/AD-024-delivery-authority.md)).
+- **Zero cost.** Do not add a paid service without an owner decision (C-001 in the
+  [specification](docs/product/project-specification.md#constraints-and-confirmed-decisions)).
 
 ## Scope and authority
 

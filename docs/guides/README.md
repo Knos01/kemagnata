@@ -33,7 +33,7 @@ Use [provenance](provenance.md) for the source comparison.
 
 Read [how it works](how-it-works.md), follow [bootstrap](bootstrap.md), then use
 [the agent workflow](agent-workflow.md) for implementation sessions.
-The [root README](../../README.md#initialize-a-project) contains a ready-to-copy
+The [root README](https://github.com/Meguazy/FounDaTionZy#initialize-a-project) contains a ready-to-copy
 initialization prompt.
 
 ### Bring an existing application into the standard

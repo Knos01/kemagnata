@@ -1,0 +1,66 @@
+# Step 1: Map and places
+
+Status: active
+
+## Intent
+
+The owner records places from phone or computer, and friends browse the recommended ones with one
+link. Requirements FR-001 to FR-009 in the
+[specification](../product/project-specification.md#requirements).
+
+## Required context
+
+| Concern / increment | Canonical source / section / IDs | Why needed |
+| --- | --- | --- |
+| What guests may see | [AD-004](../arc42/decisions/AD-004-verdicts-and-visibility.md), [AD-005](../arc42/decisions/AD-005-visit-date-privacy.md) | The main invariant of the project. |
+| Access | [AD-002](../arc42/decisions/AD-002-secret-link-access.md), [AD-003](../arc42/decisions/AD-003-owner-login.md) | Secret link and owner session. |
+| Photos | [AD-016](../arc42/decisions/AD-016-photo-pipeline.md) | Metadata must be removed. |
+| Checks | [Development](../development.md) | Commands and their limits. |
+
+## Deliverables
+
+API, pages, database schema, tests, CI and deployment runbook.
+
+## Non-goals
+
+Google Maps import, address search, free-form questions, offline use.
+
+## Exit criteria
+
+| Criterion | Assessment on 2026-12-29 |
+| --- | --- |
+| A guest receives only recommended places and no private data | met locally |
+| Every owner address refuses requests without login | met locally |
+| Places, visits and photos can be added, corrected and removed | met locally; photos can be added and removed |
+| Search and every filter narrow map and list | met locally |
+| Usable at phone and desktop size | met in Chromium; not tried on a real phone or Safari |
+| Deployed to the owner's account and tried by the owner | not started |
+
+## Exit decisions
+
+OD-005 in the [register](../open-decisions.md): backup.
+
+## Validation and evidence
+
+Run on 2026-12-29 on Windows 11 with Node.js 22.23, on the working tree that became the Step 1
+change:
+
+| Check | Boundary | Result |
+| --- | --- | --- |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 53 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 8 passed |
+| `pnpm check:types`, `pnpm check:format` | Source files | passed |
+| `wrangler deploy --dry-run` | Packaging only | passed |
+
+Tests and code were written together, so there is no record of tests failing first. Instead, five
+protections were broken on purpose, one at a time: guest fields, hidden places, hidden photos,
+photo metadata and session signature. The API tests failed in all five cases.
+
+Not run: anything on a real Cloudflare account, Safari, a real phone, HEIC photos, an
+accessibility audit, and a large number of places.
+
+No review by another person or agent has taken place.
+
+## Owner acceptance
+
+Pending.

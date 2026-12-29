@@ -1,0 +1,374 @@
+:root {
+  --cobalt: #1b3fa8;
+  --navy: #14204a;
+  --yolk: #ffc72c;
+  --glaze: #e6edfb;
+  --white: #ffffff;
+  --tomato: #b3261e;
+  --muted: #52608a;
+  --panel-width: 420px;
+  font-family: "Instrument Sans Variable", sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--navy);
+  background: var(--glaze);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  color: var(--cobalt);
+}
+h1,
+h2 {
+  font-family: "Lilita One", sans-serif;
+  font-weight: 400;
+}
+h1 {
+  font-size: 2.25rem;
+}
+h2 {
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--cobalt);
+}
+p:empty {
+  display: none;
+}
+
+/* Controls */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+main button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--cobalt);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--cobalt);
+  font-weight: 600;
+  cursor: pointer;
+}
+main button:hover {
+  background: var(--glaze);
+}
+main button.primary {
+  background: var(--cobalt);
+  color: var(--white);
+}
+main button.primary:hover {
+  background: var(--navy);
+}
+main button.danger {
+  border-color: var(--tomato);
+  color: var(--tomato);
+}
+main button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+:focus-visible {
+  outline: 3px solid var(--yolk);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--navy);
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--white);
+  font-weight: 400;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  font-weight: 400;
+}
+label.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--cobalt);
+}
+fieldset {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  border: 0;
+  border-top: 2px solid var(--glaze);
+}
+legend {
+  float: left; /* Let the legend sit inside the grid instead of on the border. */
+  padding: 0;
+  font-weight: 600;
+}
+form,
+article,
+search {
+  display: grid;
+  gap: 1rem;
+}
+.hint {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.error {
+  font-weight: 600;
+  color: var(--tomato);
+}
+.actions,
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Map behind, panel over it: on a phone the page scroll pulls the list up. */
+.map {
+  position: fixed !important;
+  inset: 0;
+}
+.map.picking canvas {
+  cursor: crosshair;
+}
+#app {
+  pointer-events: none;
+}
+#app > * {
+  pointer-events: auto;
+}
+#panel {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-height: 45svh;
+  margin-top: 60svh;
+  padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  border-top: 6px solid var(--cobalt);
+  background: var(--white);
+}
+#panel > header {
+  display: grid;
+  gap: 0.75rem;
+}
+.notice:not(:empty) {
+  padding: 0.75rem;
+  background: var(--yolk);
+  overflow-wrap: anywhere;
+}
+.message {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  width: min(100%, 26rem);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.message h1 {
+  font-size: 3.5rem;
+}
+
+@media (min-width: 800px) {
+  #panel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--panel-width);
+    margin: 0;
+    overflow-y: auto;
+    border-top: 0;
+    border-right: 6px solid var(--cobalt);
+  }
+}
+
+/* Markers: trattoria plates seen from above. */
+.plate {
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--white) 0 38%, var(--glaze) 40% 100%);
+  box-shadow:
+    inset 0 0 0 3px var(--cobalt),
+    0 1px 4px rgb(20 32 74 / 0.5);
+}
+.plate:hover {
+  background: radial-gradient(circle, var(--white) 0 38%, var(--glaze) 40% 100%);
+}
+.plate.recent,
+.plate.recent:hover {
+  background: radial-gradient(circle, var(--yolk) 0 38%, var(--white) 40% 100%);
+}
+.plate[data-verdict="not_convinced"],
+.plate[data-verdict="to_judge"] {
+  box-shadow:
+    inset 0 0 0 3px var(--muted),
+    0 1px 4px rgb(20 32 74 / 0.5);
+}
+.plate.selected,
+.plate.draft {
+  width: 44px;
+  height: 44px;
+  z-index: 1;
+}
+.plate.draft {
+  background: var(--yolk);
+}
+.plate:focus-visible {
+  box-shadow:
+    inset 0 0 0 3px var(--cobalt),
+    0 0 0 3px var(--navy);
+}
+
+/* List: read like a menu, with a dotted leader up to the price. */
+.menu li + li {
+  border-top: 1px solid var(--glaze);
+}
+main .menu button {
+  display: grid;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0.75rem 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--navy);
+  font-weight: 400;
+  text-align: left;
+}
+.dish {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.dish .name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.leader {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted var(--cobalt);
+}
+.price {
+  font-weight: 700;
+  color: var(--cobalt);
+}
+.details,
+.options {
+  color: var(--muted);
+}
+.stamp,
+.fresh {
+  justify-self: start;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.stamp {
+  color: var(--muted);
+}
+.fresh {
+  padding: 0 0.5rem;
+  background: var(--yolk);
+}
+.empty {
+  padding: 1rem 0;
+}
+
+/* Filters */
+search summary {
+  min-height: 2.75rem;
+  align-content: center;
+  color: var(--cobalt);
+  font-weight: 600;
+  cursor: pointer;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+/* Detail */
+.back {
+  justify-self: start;
+}
+.review {
+  max-width: 65ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.photos {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.photos li {
+  display: grid;
+  flex: 0 0 85%;
+  gap: 0.5rem;
+  justify-items: start;
+  scroll-snap-align: start;
+}
+.photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: var(--glaze);
+  object-fit: cover;
+}
+.private {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--glaze);
+}
+.private li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--muted);
+}

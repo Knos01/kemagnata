@@ -1,14 +1,38 @@
 # Architecture decision index
 
-No project ADR has been created or accepted yet. The conventions of the template
-are explained in [the rationale guide](../../guides/conventions-and-rationale.md);
-they are not evidence that an application technology has been selected.
+Every choice made so far has a record. `accepted (owner)` marks what the owner chose in
+conversation; `accepted (agent)` marks what the agent chose under the owner's delegation
+of 2026-12-29 and the owner has not reviewed one by one.
 
 Copy [the ADR template](adr-template.md) to `AD-NNN-topic.md`, using the next
 unused identifier, and add it below. Preserve identifiers across supersession.
 
 | ID / record | Decision | Components | Decision status | Decide by | Implementation / evidence |
 | --- | --- | --- | --- | --- | --- |
+| [AD-001](AD-001-project-name.md) | Name: Kemagnata | none | accepted (owner) | not applicable | implemented |
+| [AD-002](AD-002-secret-link-access.md) | Guests enter with a secret link | `worker`, `web` | accepted (owner) | not applicable | implemented |
+| [AD-003](AD-003-owner-login.md) | Owner login: random passphrase and signed cookie | `worker`, `web` | accepted (agent) | not applicable | implemented |
+| [AD-004](AD-004-verdicts-and-visibility.md) | Three verdicts; only recommended places are shared | `worker`, `web`, `database` | accepted (owner) | not applicable | implemented |
+| [AD-005](AD-005-visit-date-privacy.md) | Visit dates never leave the owner view | `worker`, `web`, `database`, `photo-store` | accepted (owner) | not applicable | implemented |
+| [AD-006](AD-006-project-owns-the-data.md) | The project owns the data; Google Maps only feeds it | `database` | accepted (owner) | not applicable | planned |
+| [AD-007](AD-007-cloudflare-hosting.md) | Host on Cloudflare: Workers, D1 and R2 | `worker`, `database`, `photo-store` | accepted (owner) | not applicable | partial |
+| [AD-008](AD-008-wrangler-without-vite-plugin.md) | Vite builds the pages, Wrangler runs the Worker | cross-cutting | accepted (agent) | not applicable | implemented |
+| [AD-009](AD-009-single-typescript-package.md) | One package in TypeScript with three source folders | cross-cutting | accepted (agent) | not applicable | implemented |
+| [AD-010](AD-010-hono-and-zod.md) | Hono for the API, Zod for validation | `worker`, `shared` | accepted (agent) | not applicable | implemented |
+| [AD-011](AD-011-svelte-frontend.md) | Svelte for the pages, without SvelteKit | `web` | accepted (agent) | not applicable | implemented |
+| [AD-012](AD-012-maplibre-and-openfreemap.md) | MapLibre with OpenFreeMap tiles | `web` | accepted (agent) | not applicable | implemented |
+| [AD-013](AD-013-no-geocoder.md) | Positions without an address search service | `web`, `shared` | accepted (agent) | not applicable | implemented |
+| [AD-014](AD-014-client-side-filters.md) | Search and filters run in the browser | `web`, `shared` | accepted (agent) | not applicable | implemented |
+| [AD-015](AD-015-data-model.md) | Three tables, labels as JSON, random ids | `database`, `worker` | accepted (agent) | not applicable | implemented |
+| [AD-016](AD-016-photo-pipeline.md) | Photos are redrawn in the browser and cleaned again by the Worker | `web`, `worker`, `photo-store` | accepted (agent) | not applicable | implemented |
+| [AD-017](AD-017-installable-website.md) | One responsive website, no store app | `web` | accepted (owner) | not applicable | implemented |
+| [AD-018](AD-018-visual-direction.md) | Look: enamel signs and blue-rimmed plates | `web` | accepted (agent) | not applicable | implemented |
+| [AD-019](AD-019-languages.md) | Italian interface, English repository | cross-cutting | accepted (agent) | not applicable | implemented |
+| [AD-020](AD-020-test-strategy.md) | Three test levels, with real local services | cross-cutting | accepted (agent) | not applicable | implemented |
+| [AD-021](AD-021-toolchain-and-ci.md) | pnpm, strict TypeScript, Prettier and GitHub Actions | cross-cutting | accepted (agent) | not applicable | implemented |
+| [AD-022](AD-022-public-repository-hygiene.md) | Public repository without personal data | cross-cutting | accepted (owner) | not applicable | implemented |
+| [AD-023](AD-023-license.md) | MIT license | none | accepted (agent) | not applicable | implemented |
+| [AD-024](AD-024-delivery-authority.md) | Who approves, merges and deploys | none | accepted (agent) | not applicable | implemented |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`

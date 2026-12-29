@@ -1,0 +1,4 @@
+# Run "pnpm secrets:local" to create .dev.vars with random values. Never commit it.
+OWNER_PASSPHRASE=
+SESSION_SECRET=
+SHARE_TOKEN=

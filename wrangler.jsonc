@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kemagnata",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  // No resource ids: Wrangler finds or creates them in the account that deploys.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "kemagnata", "migrations_dir": "migrations" },
+  ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "kemagnata-photos" }],
+  "secrets": { "required": ["OWNER_PASSPHRASE", "SESSION_SECRET", "SHARE_TOKEN"] },
+  // Request logs would record the secret link, which is part of the URL (AD-001).
+  "observability": { "enabled": false },
+}

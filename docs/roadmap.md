@@ -1,27 +1,17 @@
 # Delivery roadmap
 
-Project mode: uninitialized. No application implementation step is active.
-The first task is to initialize the documentation from the owner's application
-description using [the bootstrap guide](guides/bootstrap.md).
-
-This index owns delivery order and status. Step documents own prerequisites,
-scope, criteria, evidence, and acceptance. The status text must match exactly.
+This index owns delivery order and status. Step documents own prerequisites, scope, criteria,
+evidence, and acceptance. The status text must match exactly.
 
 | Step | Outcome | Status |
 | --- | --- | --- |
-| [Step 0](roadmap/step-0-documentation-baseline.md) | Reviewable product, architecture, decisions, and delivery baseline | planned |
+| [Step 0](roadmap/step-0-documentation-baseline.md) | Product, architecture, decisions and delivery baseline | complete |
+| [Step 1](roadmap/step-1-map-and-places.md) | The owner records places and friends browse the recommended ones | active |
+| [Step 2](roadmap/step-2-google-maps-import.md) | Existing Google Maps reviews and photos are imported | planned |
+| [Step 3](roadmap/step-3-free-form-questions.md) | Free-form questions about the places | deferred |
 
-## Derive the delivery sequence
+The order was agreed with the owner: manual input is useful immediately, while matching imported
+photos to places is the most uncertain part.
 
-TBD(project): Add application-specific steps in dependency order after the
-product discussion. Use [the step template](roadmap/step-template.md). Do not
-inherit the number, stack, integration sequence, or acceptance results of the
-source projects.
-
-Keep step IDs stable. The table order is delivery order; it need not be numeric
-after insertions/deferrals. At most one step is selected as `active` or
-`blocked` in this baseline. Parallel delivery requires an explicit policy change.
-
-A completed step does not automatically activate the next one. Start and close
-steps only after checking their due ODs/proposed ADRs and recording the relevant
-owner direction. See [sequencing and done](roadmap/sequencing-and-done.md).
+A completed step does not automatically activate the next one. See
+[sequencing and done](roadmap/sequencing-and-done.md).
