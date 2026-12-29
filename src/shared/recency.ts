@@ -19,8 +19,7 @@ function monthsBefore(date: string, months: number): string {
   return result.toISOString().slice(0, 10);
 }
 
-/** True when the latest visit is less than six calendar months old. */
-export function isRecent(visitDates: string[], today: string): boolean {
-  const cutoff = monthsBefore(today, RECENT_MONTHS);
-  return visitDates.some((date) => date > cutoff);
+/** Visits after this date are less than six calendar months old. */
+export function recentCutoff(today: string): string {
+  return monthsBefore(today, RECENT_MONTHS);
 }

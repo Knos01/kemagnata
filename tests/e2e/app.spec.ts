@@ -1,13 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-const GUEST_PATH = "/s/e2e-share-token-e2e-share-token-e2e";
-
-async function logIn(page: Page) {
-  await page.goto("/");
-  await page.getByLabel("Passphrase").fill("e2e-passphrase-e2e-passphrase-e2e");
-  await page.getByRole("button", { name: "Entra" }).click();
-  await expect(page.getByRole("button", { name: "Aggiungi posto" })).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { GUEST_PATH, logIn } from "./helpers";
 
 test("a guest browses and filters recommended places only", async ({ page }) => {
   const problems: string[] = [];

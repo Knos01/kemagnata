@@ -42,24 +42,29 @@ OD-005 in the [register](../open-decisions.md): backup.
 
 ## Validation and evidence
 
-Run on 2026-12-29 on Windows 11 with Node.js 22.23, on the working tree that became the Step 1
-change:
+Run on 2026-12-29 on Windows 11 with Node.js 22.23, on the working tree of the review
+fixes:
 
 | Check | Boundary | Result |
 | --- | --- | --- |
-| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 53 passed |
-| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 8 passed |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 55 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 24 passed |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |
 
-Tests and code were written together, so there is no record of tests failing first. Instead, five
+The first version's tests were written together with the code. Instead of a failing run, five
 protections were broken on purpose, one at a time: guest fields, hidden places, hidden photos,
 photo metadata and session signature. The API tests failed in all five cases.
+
+Three agents with separate contexts then reviewed security, behaviour and performance. They found
+no way for a guest to read private data. They did find real defects, among them photos attached to
+the wrong place when the owner opened another one during an upload. The eight browser tests in
+`tests/e2e/resilience.spec.ts` failed before the fixes and pass after them.
 
 Not run: anything on a real Cloudflare account, Safari, a real phone, HEIC photos, an
 accessibility audit, and a large number of places.
 
-No review by another person or agent has taken place.
+No person has reviewed the code, and the fixes have not had a second agent review.
 
 ## Owner acceptance
 

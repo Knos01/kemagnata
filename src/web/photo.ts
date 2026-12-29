@@ -1,4 +1,4 @@
-const MAX_SIDE = 1600;
+const MAX_SIDE = 1200; // Sharp at the largest size the page shows, on a high-density phone.
 const QUALITY = 0.82;
 
 /** Shrink a photo in the browser. Redrawing it also leaves its date and position behind. */

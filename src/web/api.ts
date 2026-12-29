@@ -6,6 +6,17 @@ export class ApiError extends Error {
   }
 }
 
+let onSessionExpired = () => {};
+export function whenSessionExpires(handler: () => void) {
+  onSessionExpired = handler;
+}
+
+/** An expired session has its own remedy; any other failure is explained by the caller. */
+export const explain = (error: unknown, otherwise: string) =>
+  error instanceof ApiError && error.status === 401
+    ? "La sessione era scaduta. Dopo l'accesso, ripeti l'operazione."
+    : otherwise;
+
 async function request(method: string, path: string, body?: Blob | object): Promise<Response> {
   const init: RequestInit = { method };
   if (body instanceof Blob) {
@@ -15,6 +26,7 @@ async function request(method: string, path: string, body?: Blob | object): Prom
     init.headers = { "Content-Type": "application/json" };
   }
   const response = await fetch(path, init);
+  if (response.status === 401 && path !== "/api/login") onSessionExpired();
   if (!response.ok) throw new ApiError(response.status);
   return response;
 }

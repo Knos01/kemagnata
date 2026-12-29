@@ -122,6 +122,11 @@ test("a wrong share token is refused", async () => {
   expect((await call("GET", `/api/s/${"x".repeat(32)}/places`)).status).toBe(404);
 });
 
+test("an oversized login is refused before it is read", async () => {
+  const response = await call("POST", "/api/login", { passphrase: "x".repeat(5000) });
+  expect(response.status).toBe(413);
+});
+
 test("the wrong passphrase does not open a session", async () => {
   const response = await call("POST", "/api/login", { passphrase: "sbagliata" });
   expect(response.status).toBe(401);

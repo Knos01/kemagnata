@@ -64,8 +64,8 @@ sequenceDiagram
     participant R as R2
     G->>W: GET /api/s/{token}/places
     W->>W: compare token
-    W->>D: places, visits, photos
-    W->>W: keep recommended, compute "recent", copy public fields
+    W->>D: recommended places, latest visit, photo ids
+    W->>W: compute "recent", copy public fields
     W-->>G: public places
     G->>W: GET /api/s/{token}/photos/{id}
     W->>D: is its place recommended?
@@ -109,6 +109,7 @@ See the [ADR index](decisions/README.md).
 | QA-002 | Someone without a valid session calls any owner address | Status 401 and no change | API tests on every owner route; passing locally |
 | QA-003 | A change is pushed to the public repository | It contains no secret and no real personal data | Diff review before each push; not automated |
 | QA-004 | A guest opens the link on a phone | Map and list are usable at phone size | Browser test at phone size; not tried on a real phone |
+| QA-005 | A guest opens the link for the first time on a phone | The list does not wait for the map code | Browser test with the map blocked; loading time on a real network not measured |
 
 ## 11. Risks and technical debt
 
@@ -119,6 +120,9 @@ See the [ADR index](decisions/README.md).
 - Google's export does not document a link between photos and places (OD-006 in the
   [register](../open-decisions.md)).
 - No automatic backup exists (OD-005).
+- Anyone can use up the free daily requests and make the site unavailable until the next day.
+  This exposes no data and, on the free plan, costs nothing.
+- With about 2,000 places, the list may approach the 10 ms CPU limit (estimate from the review).
 
 ## 12. Glossary
 

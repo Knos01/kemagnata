@@ -1,18 +1,20 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import { parseCoordinates, type Coordinates } from "../../shared/coordinates";
   import type { OwnerPlace, PlaceInput } from "../../shared/place";
-  import { ownerApi } from "../api";
+  import { explain, ownerApi } from "../api";
+  import { focusHeading } from "../focus";
   import { OCCASIONS, price, VERDICT_LABELS } from "../labels";
 
   interface Props {
     place: OwnerPlace | null;
     known: OwnerPlace[];
     position: Coordinates | null;
-    onsaved: (id: string) => void;
+    onsaved: (id: string) => Promise<void>;
+    onedited: () => void;
     oncancel: () => void;
   }
-  let { place, known, position = $bindable(), onsaved, oncancel }: Props = $props();
+  let { place, known, position = $bindable(), onsaved, onedited, oncancel }: Props = $props();
 
   type Fields = Omit<PlaceInput, "lat" | "lng" | "tags">;
   const EMPTY: Fields = {
@@ -52,6 +54,8 @@
   let positionMessage = $state("");
   let error = $state("");
   let busy = $state(false);
+  let isOpen = true;
+  onDestroy(() => (isOpen = false));
 
   const suggestions = (key: "city" | "country" | "cuisine") => [
     ...new Set(known.map((item) => item[key]).filter(Boolean)),
@@ -61,6 +65,7 @@
     const result = parseCoordinates(pasted);
     if (result.kind === "found") {
       position = result.coordinates;
+      onedited();
       positionMessage = "";
       pasted = "";
     } else if (result.kind === "short-link") {
@@ -73,10 +78,16 @@
   }
 
   function useCurrentPosition() {
+    const before = position;
+    // The answer can take seconds: by then the form may be closed or the map tapped.
+    const isStillWanted = () => isOpen && position === before;
     positionMessage = "Cerco la tua posizione";
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        position = { lat: coords.latitude, lng: coords.longitude };
+        if (isStillWanted()) {
+          position = { lat: coords.latitude, lng: coords.longitude };
+          onedited();
+        }
         positionMessage = "";
       },
       () => (positionMessage = "Posizione non disponibile. Tocca il punto sulla mappa."),
@@ -86,6 +97,7 @@
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (busy) return;
     if (!position) {
       error = "Manca la posizione: tocca il punto sulla mappa.";
       return;
@@ -103,20 +115,20 @@
     try {
       if (place) {
         await ownerApi.updatePlace(place.id, input);
-        onsaved(place.id);
+        await onsaved(place.id);
       } else {
-        onsaved(await ownerApi.createPlace(input));
+        await onsaved(await ownerApi.createPlace(input));
       }
-    } catch {
-      error = "Posto non salvato. Controlla i campi e la connessione, poi riprova.";
+    } catch (cause) {
+      error = explain(cause, "Posto non salvato. Controlla i campi e la connessione, poi riprova.");
     } finally {
       busy = false;
     }
   }
 </script>
 
-<form onsubmit={submit}>
-  <h2>{place ? "Modifica posto" : "Nuovo posto"}</h2>
+<form onsubmit={submit} oninput={onedited}>
+  <h2 tabindex="-1" {@attach focusHeading}>{place ? "Modifica posto" : "Nuovo posto"}</h2>
   <label>
     Nome
     <input required maxlength="120" bind:value={fields.name} />

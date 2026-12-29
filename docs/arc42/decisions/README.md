@@ -33,6 +33,8 @@ unused identifier, and add it below. Preserve identifiers across supersession.
 | [AD-022](AD-022-public-repository-hygiene.md) | Public repository without personal data | cross-cutting | accepted (owner) | not applicable | implemented |
 | [AD-023](AD-023-license.md) | MIT license | none | accepted (agent) | not applicable | implemented |
 | [AD-024](AD-024-delivery-authority.md) | Who approves, merges and deploys | none | accepted (agent) | not applicable | implemented |
+| [AD-025](AD-025-fast-first-load.md) | The list appears before the map; files and photos stay cached | `web`, `worker` | accepted (agent) | not applicable | implemented |
+| [AD-026](AD-026-views-in-browser-history.md) | Views are browser history entries, and a login can interrupt a form | `web` | accepted (agent) | not applicable | implemented |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`

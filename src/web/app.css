@@ -66,7 +66,7 @@ textarea {
   font: inherit;
   color: inherit;
 }
-main button {
+:is(main, dialog) button {
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 2px solid var(--cobalt);
@@ -76,21 +76,21 @@ main button {
   font-weight: 600;
   cursor: pointer;
 }
-main button:hover {
+:is(main, dialog) button:hover {
   background: var(--glaze);
 }
-main button.primary {
+:is(main, dialog) button.primary {
   background: var(--cobalt);
   color: var(--white);
 }
-main button.primary:hover {
+:is(main, dialog) button.primary:hover {
   background: var(--navy);
 }
-main button.danger {
+:is(main, dialog) button.danger {
   border-color: var(--tomato);
   color: var(--tomato);
 }
-main button:disabled {
+:is(main, dialog) button:disabled {
   opacity: 0.6;
   cursor: progress;
 }
@@ -166,6 +166,9 @@ nav {
 .map {
   position: fixed !important;
   inset: 0;
+}
+.no-map {
+  padding: 1.5rem;
 }
 .map.picking canvas {
   cursor: crosshair;
@@ -266,7 +269,7 @@ nav {
 .menu li + li {
   border-top: 1px solid var(--glaze);
 }
-main .menu button {
+:is(main, dialog) .menu button {
   display: grid;
   gap: 0.125rem;
   width: 100%;
@@ -315,6 +318,23 @@ main .menu button {
 }
 .empty {
   padding: 1rem 0;
+}
+
+h2:focus {
+  outline: none; /* Focused only by script, to announce the new view. */
+}
+dialog {
+  width: min(100vw - 2rem, 30rem);
+  padding: 0;
+  border: 0;
+  border-top: 6px solid var(--cobalt);
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(20 32 74 / 0.6);
+}
+dialog .message {
+  min-height: 0;
 }
 
 /* Filters */

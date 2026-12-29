@@ -10,6 +10,8 @@ import { stripJpegMetadata } from "./jpeg";
 import * as store from "./store";
 
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
+const MAX_LOGIN_BYTES = 4 * 1024;
+const PHOTO_CACHE_SECONDS = 7 * 24 * 60 * 60; // A photo never changes under the same id.
 
 const app = new Hono<AppEnv>();
 
@@ -21,6 +23,7 @@ app.use("/api/*", async (c, next) => {
   if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-store");
 });
 app.use("/api/*", csrf());
+app.use("/api/login", bodyLimit({ maxSize: MAX_LOGIN_BYTES }));
 app.use("/api/*", bodyLimit({ maxSize: MAX_BODY_BYTES }));
 
 app.onError((error, c) => {
@@ -143,7 +146,7 @@ async function photoResponse(c: Context<AppEnv>, id: string): Promise<Response> 
   if (!object) throw notFound();
   return c.body(object.body, 200, {
     "Content-Type": "image/jpeg",
-    "Cache-Control": "private, max-age=3600",
+    "Cache-Control": `private, max-age=${PHOTO_CACHE_SECONDS}, immutable`,
   });
 }
 

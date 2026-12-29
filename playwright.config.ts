@@ -1,10 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 8799;
-const STATE = ".wrangler/e2e";
+// Another port gives another database, so two runs can go side by side.
+const PORT = Number(process.env.E2E_PORT ?? 8799);
+const STATE = `.wrangler/e2e-${PORT}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  outputDir: `test-results/${PORT}`,
   forbidOnly: Boolean(process.env.CI),
   workers: 1, // The tests share one local database.
   // The full browser: the reduced headless shell draws the fixed map incorrectly.

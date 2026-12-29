@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { GuestPlace, OwnerPlace } from "../../shared/place";
-  import { ownerApi } from "../api";
+  import { explain, ownerApi } from "../api";
+  import { focusHeading } from "../focus";
   import { cityAndCountry, price, VERDICT_LABELS } from "../labels";
   import PhotoUpload from "./PhotoUpload.svelte";
   import Visits from "./Visits.svelte";
@@ -34,8 +35,8 @@
     try {
       await action();
       await after();
-    } catch {
-      error = "Modifica non salvata. Controlla la connessione e riprova.";
+    } catch (cause) {
+      error = explain(cause, "Modifica non salvata. Controlla la connessione e riprova.");
     }
   }
 
@@ -54,7 +55,7 @@
 
 <article>
   <button class="back" onclick={onback}>Tutti i posti</button>
-  <h2>{place.name}</h2>
+  <h2 tabindex="-1" {@attach focusHeading}>{place.name}</h2>
   <p class="details">
     {[place.cuisine, cityAndCountry(place), place.priceLevel && price(place.priceLevel)]
       .filter(Boolean)

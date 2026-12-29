@@ -29,16 +29,25 @@ export function stripJpegMetadata(input: Uint8Array): Uint8Array | null {
       end = endOfScan(input, end);
       hasImageData = true;
     }
-    if (!isMetadata(marker)) kept.push(input.subarray(position, end));
+    const segment = input.subarray(position, end);
+    if (isNeededToDecode(marker, segment)) kept.push(segment);
     position = end;
   }
   return null;
 }
 
-/** APP0 (JFIF) and APP14 (Adobe colour transform) affect decoding; other APPn and comments do not. */
-function isMetadata(marker: number): boolean {
-  const isApp = marker >= 0xe0 && marker <= 0xef;
-  return marker === 0xfe || (isApp && marker !== 0xe0 && marker !== 0xee);
+const ADOBE = [0x41, 0x64, 0x6f, 0x62, 0x65];
+const ADOBE_SEGMENT_BYTES = 16; // Marker, length and 12 fixed bytes without room for text.
+
+/** An allowlist: any other segment could carry text, positions or a second picture. */
+function isNeededToDecode(marker: number, segment: Uint8Array): boolean {
+  const isFrameOrTable = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc8;
+  const isScanOrSetting = marker >= 0xda && marker <= 0xdd;
+  const isColourTransform =
+    marker === 0xee &&
+    segment.length === ADOBE_SEGMENT_BYTES &&
+    ADOBE.every((byte, index) => segment[4 + index] === byte);
+  return isFrameOrTable || isScanOrSetting || isColourTransform;
 }
 
 /** Compressed data runs until a marker that is neither a stuffed byte nor a restart. */

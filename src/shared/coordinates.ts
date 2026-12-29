@@ -7,12 +7,16 @@ export type CoordinatesResult =
   { kind: "found"; coordinates: Coordinates } | { kind: "short-link" } | { kind: "not-found" };
 
 const NUMBER = String.raw`(-?\d{1,3}(?:\.\d+)?)`;
+const PAIR = String.raw`${NUMBER},[+\s]*${NUMBER}`;
 
 // Ordered by precision: the pin of the place comes before the centre of the view.
 const PATTERNS = [
   new RegExp(`!3d${NUMBER}!4d${NUMBER}`),
-  new RegExp(String.raw`[?&](?:q|query|ll|destination)=${NUMBER},\s*\+?${NUMBER}`),
-  new RegExp(`@${NUMBER},${NUMBER}`),
+  new RegExp(String.raw`[?&](?:q|query|ll|destination)=(?:loc:)?${PAIR}`),
+  // Coordinates written in the path; for directions the last ones are the destination.
+  new RegExp(String.raw`/maps/(?:search|place|dir)/(?:[^?]*/)?${PAIR}(?=[/?]|$)`),
+  // The view of a directions link is somewhere along the route, not at the place.
+  new RegExp(String.raw`^(?!.*/maps/dir/).*@${NUMBER},${NUMBER}`),
   new RegExp(String.raw`^\s*${NUMBER}\s*,\s*${NUMBER}\s*$`),
 ];
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ApiError, ownerApi } from "../api";
 
-  let { onsuccess }: { onsuccess: () => void } = $props();
+  let { onsuccess, expired = false }: { onsuccess: () => void; expired?: boolean } = $props();
   let passphrase = $state("");
   let error = $state("");
   let busy = $state(false);
@@ -24,9 +24,13 @@
   }
 </script>
 
-<main class="message">
+<div class="message">
   <h1>Kemagnata</h1>
-  <p>Hai ricevuto un link da un amico? Aprilo di nuovo: qui entra solo chi gestisce la mappa.</p>
+  {#if expired}
+    <p>La sessione è scaduta. Entra di nuovo: quello che hai scritto è ancora qui.</p>
+  {:else}
+    <p>Hai ricevuto un link da un amico? Aprilo di nuovo: qui entra solo chi gestisce la mappa.</p>
+  {/if}
   <form onsubmit={submit}>
     <input type="text" autocomplete="username" value="kemagnata" hidden />
     <label>
@@ -42,4 +46,4 @@
     <p id="login-error" class="error" role="alert">{error}</p>
     <button class="primary" disabled={busy}>Entra</button>
   </form>
-</main>
+</div>
