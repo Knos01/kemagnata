@@ -26,7 +26,9 @@ The first option is the selected one.
 
 ## Decision and rationale
 
-The order is always list, detail, form. Leaving a form with unsaved edits asks first. When the
+The order is always list, detail, form. Leaving a form or a visit note with
+unsaved edits asks first. An answer that arrives after the owner has moved on updates the list but
+never changes the view. When the
 session expires, a login window opens over the page and the text stays in place. A failed refresh
 shows a notice instead of replacing the page.
 

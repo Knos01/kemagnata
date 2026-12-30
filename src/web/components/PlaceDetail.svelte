@@ -12,9 +12,10 @@
     onback: () => void;
     onedit: () => void;
     onchanged: () => Promise<void>;
-    ondeleted: () => void;
+    onedited: (hasUnsavedEdits: boolean) => void;
+    ondeleted: (id: string) => void;
   }
-  let { place, photoUrl, onback, onedit, onchanged, ondeleted }: Props = $props();
+  let { place, photoUrl, onback, onedit, onchanged, onedited, ondeleted }: Props = $props();
 
   const owned = $derived("verdict" in place ? place : null);
   const directions = $derived(
@@ -42,7 +43,11 @@
 
   function removePlace() {
     if (confirm(`Eliminare "${place.name}" con le sue visite e foto? Non si può annullare.`)) {
-      void attempt(() => ownerApi.deletePlace(place.id), ondeleted);
+      const { id } = place;
+      void attempt(
+        () => ownerApi.deletePlace(id),
+        () => ondeleted(id),
+      );
     }
   }
 
@@ -89,7 +94,7 @@
       </section>
     {/if}
     <PhotoUpload placeId={owned.id} visitId={null} {onchanged} />
-    <Visits place={owned} {onchanged} />
+    <Visits place={owned} {onchanged} {onedited} />
     <p class="error" role="alert">{error}</p>
     <div class="actions">
       <button class="primary" onclick={onedit}>Modifica</button>

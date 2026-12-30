@@ -10,7 +10,8 @@
     place: OwnerPlace | null;
     known: OwnerPlace[];
     position: Coordinates | null;
-    onsaved: (id: string) => Promise<void>;
+    /** The form may already be closed when the answer arrives. */
+    onsaved: (id: string, input: PlaceInput, isOpen: () => boolean) => Promise<void>;
     onedited: () => void;
     oncancel: () => void;
   }
@@ -113,12 +114,10 @@
         .filter(Boolean),
     };
     try {
-      if (place) {
-        await ownerApi.updatePlace(place.id, input);
-        await onsaved(place.id);
-      } else {
-        await onsaved(await ownerApi.createPlace(input));
-      }
+      let id = place?.id;
+      if (id) await ownerApi.updatePlace(id, input);
+      else id = await ownerApi.createPlace(input);
+      await onsaved(id, input, () => isOpen);
     } catch (cause) {
       error = explain(cause, "Posto non salvato. Controlla i campi e la connessione, poi riprova.");
     } finally {
@@ -142,6 +141,7 @@
         : "Tocca il punto sulla mappa, oppure:"}
     </p>
     <button type="button" onclick={useCurrentPosition}>Usa dove sono ora</button>
+    <p class="hint">Solo se sei nel locale: salva il punto esatto in cui ti trovi.</p>
     <label>
       Link di Google Maps o coordinate
       <input bind:value={pasted} onchange={readPasted} />

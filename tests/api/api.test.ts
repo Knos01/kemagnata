@@ -115,7 +115,9 @@ test("a photo stops being public when its place is no longer recommended", async
   expect((await call("PUT", `/api/owner/places/${id}`, update)).status).toBe(204);
 
   expect((await call("GET", `${GUEST}/photos/${photoId}`)).status).toBe(404);
-  expect((await call("GET", `/api/owner/photos/${photoId}`)).status).toBe(200);
+  const ownerPhoto = await call("GET", `/api/owner/photos/${photoId}`);
+  expect(ownerPhoto.status).toBe(200);
+  expect(ownerPhoto.headers.get("Cache-Control")).toBe("no-store");
 });
 
 test("a wrong share token is refused", async () => {

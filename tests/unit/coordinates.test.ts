@@ -19,6 +19,8 @@ test("explains short links and rejects anything else", () => {
   expect(parseCoordinates("https://maps.app.goo.gl/abc").kind).toBe("short-link");
   const directions = "https://www.google.com/maps/dir/Torino/Milano/@45.2,8.4,9z";
   expect(parseCoordinates(directions).kind).toBe("not-found");
+  const fromHere = "https://www.google.com/maps/dir/45.1,9.1/Trattoria+Rossi/@45.2,8.4,9z";
+  expect(parseCoordinates(fromHere).kind).toBe("not-found");
   expect(parseCoordinates("trattoria").kind).toBe("not-found");
   expect(parseCoordinates("120, 9").kind).toBe("not-found");
 });

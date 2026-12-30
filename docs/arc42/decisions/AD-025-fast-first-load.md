@@ -1,4 +1,4 @@
-# AD-025: The list appears before the map; files and photos stay cached
+# AD-025: The list appears before the map; unchanging files stay cached
 
 - Decision status: accepted
 - Implementation status: implemented
@@ -27,16 +27,18 @@ The first option is the selected one.
 ## Decision and rationale
 
 The list needs about 30 KB of compressed JavaScript instead of 295 KB; the map arrives alongside.
-Files with a hash in their name are cached for a year. Two details of earlier records change:
-photos are reduced to 1200 pixels instead of 1600 ([AD-016](AD-016-photo-pipeline.md)), and
-browsers keep them for seven days instead of one hour
-([AD-004](AD-004-verdicts-and-visibility.md)).
+Files with a hash in their name are cached for a year; an address that matches no file is an error
+instead of the app page, so that a browser never keeps a wrong file. Photos are reduced to 1200
+pixels instead of 1600, which changes a detail of [AD-016](AD-016-photo-pipeline.md).
+
+A draft of this record also cached photos for seven days. A second review showed that private
+photos then survived logout. Guests keep the one hour accepted in
+[AD-004](AD-004-verdicts-and-visibility.md), and the owner's photos are never cached.
 
 ## Consequences
 
 - If the map cannot load, the list still works and says so.
-- A photo that is deleted or no longer shared can remain for up to seven days in a browser that
-  already showed it. New visitors never receive it.
+- The owner downloads photos again at each opening.
 - The guest query reads only recommended places, which also keeps private text out of it.
 - Clustered markers are postponed until a real phone is slow with many places.
 

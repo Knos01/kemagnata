@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import type { GuestPlace, OwnerPlace } from "../shared/place";
+  import type { GuestPlace, OwnerPlace, PlaceInput } from "../shared/place";
   import type { Coordinates } from "../shared/coordinates";
   import { matches, NO_FILTERS } from "../shared/filters";
   import { ApiError, explain, guestApi, ownerApi, whenSessionExpires } from "./api";
@@ -12,6 +12,7 @@
 
   type View = { name: "list" | "detail" | "form"; id: string | null };
   const LIST: View = { name: "list", id: null };
+  const STALE_LIST = "Elenco non aggiornato. Controlla la connessione.";
 
   // The map is ten times larger than the rest: it downloads alongside and never delays the list.
   const mapComponent = import("./components/PlacesMap.svelte");
@@ -23,12 +24,14 @@
 
   let status = $state<"loading" | "ready" | "login" | "bad-link" | "error">("loading");
   let isSessionExpired = $state(false);
+  let loginDialog = $state<HTMLDialogElement>();
   let places = $state.raw<(GuestPlace | OwnerPlace)[]>([]);
   let filters = $state({ ...NO_FILTERS });
   let view = $state.raw<View>(LIST);
   let draft = $state.raw<Coordinates | null>(null);
   let hasUnsavedEdits = false;
   let notice = $state("");
+  let nextNotice = ""; // For the view that opens next.
   let latestLoad = 0;
 
   const visible = $derived(places.filter((place) => matches(place, filters)));
@@ -45,11 +48,12 @@
       if (current !== latestLoad) return; // A newer answer is on its way.
       places = answer;
       status = "ready";
+      if (notice === STALE_LIST) notice = "";
     } catch (error) {
       if (current !== latestLoad) return;
       const code = error instanceof ApiError ? error.status : 0;
       if (status === "ready") {
-        notice = explain(error, "Elenco non aggiornato. Controlla la connessione.");
+        notice = explain(error, STALE_LIST);
       } else if (code === 401) status = "login";
       else if (code === 404 && !isOwner) status = "bad-link";
       else status = "error";
@@ -63,9 +67,12 @@
   history.replaceState(LIST, "");
 
   function show(next: View) {
+    // The browser history can still name a place that was deleted.
+    if (next.id && !places.some((place) => place.id === next.id)) next = LIST;
     const previousId = view.id;
     view = next;
-    notice = "";
+    notice = nextNotice;
+    nextNotice = "";
     hasUnsavedEdits = false;
     const place = next.name === "form" ? places.find((item) => item.id === next.id) : null;
     draft = place ? { lat: place.lat, lng: place.lng } : null;
@@ -81,8 +88,10 @@
     show(next);
   }
 
+  const mayLeave = () => !hasUnsavedEdits || confirm("Uscire senza salvare le modifiche?");
+
   function onpopstate(event: PopStateEvent) {
-    if (hasUnsavedEdits && !confirm("Uscire senza salvare le modifiche?")) {
+    if (!mayLeave()) {
       history.pushState(view, "");
       return;
     }
@@ -91,21 +100,40 @@
 
   function open(id: string) {
     if (view.name === "form") return; // The map is choosing a position.
+    if (view.id === id || !mayLeave()) return;
     navigate({ name: "detail", id }, view.name === "detail" ? "replaceState" : "pushState");
     document.getElementById("panel")?.scrollIntoView({ block: "nearest" });
   }
 
   function openForm(id: string | null) {
+    if (!mayLeave()) return;
     navigate({ name: "form", id });
     scrollTo({ top: 0 });
   }
 
-  async function saved(id: string) {
-    hasUnsavedEdits = false;
-    const isNew = view.id === null;
+  async function saved(id: string, input: PlaceInput, isOpen: () => boolean) {
+    if (isOpen()) hasUnsavedEdits = false;
+    const previous = places.find((place) => place.id === id);
+    // Shown at once: if the refresh fails, a second edit must not start from the old text.
+    const empty = { visitedRecently: false, visits: [], photos: [] };
+    places = [
+      ...places.filter((place) => place !== previous),
+      { ...empty, ...previous, ...input, id },
+    ];
     await load();
-    if (isNew) navigate({ name: "detail", id }, "replaceState");
+    if (!isOpen()) return; // The owner is already elsewhere.
+    nextNotice = notice;
+    if (!previous) navigate({ name: "detail", id }, "replaceState");
     else history.back();
+  }
+
+  async function deleted(id: string) {
+    places = places.filter((place) => place.id !== id);
+    if (view.id === id) {
+      hasUnsavedEdits = false;
+      history.go(view.name === "form" ? -2 : -1);
+    }
+    await load();
   }
 
   async function copyShareLink() {
@@ -122,6 +150,7 @@
   async function logOut() {
     try {
       await ownerApi.logOut();
+      latestLoad++; // An answer still on its way must not bring the places back.
       places = [];
       status = "login";
     } catch {
@@ -137,21 +166,26 @@
 {#if status === "login"}
   <main><Login onsuccess={load} /></main>
 {:else if status === "ready"}
-  {#await mapComponent then { default: PlacesMap }}
-    <PlacesMap
-      places={view.name === "form" ? [] : visible}
-      selectedId={view.id}
-      {draft}
-      picking={view.name === "form"}
-      onselect={open}
-      onpick={(coordinates) => {
-        draft = coordinates;
-        hasUnsavedEdits = true;
-      }}
-    />
-  {:catch}
+  {#snippet noMap()}
     <p class="map no-map">La mappa non si è caricata. L'elenco funziona lo stesso.</p>
-  {/await}
+  {/snippet}
+  <svelte:boundary failed={noMap}>
+    {#await mapComponent then { default: PlacesMap }}
+      <PlacesMap
+        places={view.name === "form" ? [] : visible}
+        selectedId={view.id}
+        {draft}
+        picking={view.name === "form"}
+        onselect={open}
+        onpick={(coordinates) => {
+          draft = coordinates;
+          hasUnsavedEdits = true;
+        }}
+      />
+    {:catch}
+      {@render noMap()}
+    {/await}
+  </svelte:boundary>
   <main id="panel">
     <header>
       <h1>Kemagnata</h1>
@@ -182,10 +216,8 @@
           onback={() => history.back()}
           onedit={() => openForm(selected.id)}
           onchanged={load}
-          ondeleted={async () => {
-            history.back();
-            await load();
-          }}
+          onedited={(isDirty) => (hasUnsavedEdits = isDirty)}
+          ondeleted={deleted}
         />
       {/key}
     {:else}
@@ -195,14 +227,18 @@
   </main>
   {#if isSessionExpired}
     <dialog
+      bind:this={loginDialog}
       aria-label="Accesso"
       {@attach (dialog) => dialog.showModal()}
-      onclose={() => (isSessionExpired = false)}
+      onclose={() => {
+        isSessionExpired = false;
+        document.querySelector<HTMLElement>("#panel h2")?.focus();
+      }}
     >
       <Login
         expired
         onsuccess={() => {
-          isSessionExpired = false;
+          loginDialog?.close();
           void load();
         }}
       />

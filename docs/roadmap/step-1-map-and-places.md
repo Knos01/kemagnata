@@ -48,7 +48,7 @@ fixes:
 | Check | Boundary | Result |
 | --- | --- | --- |
 | `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 55 passed |
-| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 24 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 38 passed |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |
 
@@ -61,10 +61,15 @@ no way for a guest to read private data. They did find real defects, among them 
 the wrong place when the owner opened another one during an upload. The eight browser tests in
 `tests/e2e/resilience.spec.ts` failed before the fixes and pass after them.
 
+Two more agents reviewed those fixes. They found private photos left in the browser after logout,
+late answers that changed the open view, and directions links read at their starting point. The
+tests in `tests/e2e/leaving.spec.ts` failed before the corrections and pass after them. The last
+corrections were checked by tests, not by a further review.
+
 Not run: anything on a real Cloudflare account, Safari, a real phone, HEIC photos, an
 accessibility audit, and a large number of places.
 
-No person has reviewed the code, and the fixes have not had a second agent review.
+No person has reviewed the code.
 
 ## Owner acceptance
 

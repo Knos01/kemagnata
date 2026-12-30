@@ -104,6 +104,7 @@ test("an expired session asks for login over the preserved form", async ({ page 
   await page.getByRole("button", { name: "Salva posto" }).click();
   await submitPassphrase(page);
   await expect(page.getByLabel("Recensione")).toHaveValue("testo lungo");
+  await expect(heading(page, "Modifica posto")).toBeFocused();
   await page.getByRole("button", { name: "Salva posto" }).click();
   await expect(heading(page, first.name)).toBeVisible();
   await expect(page.getByText("testo lungo")).toBeVisible();

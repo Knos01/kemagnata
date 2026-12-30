@@ -8,8 +8,9 @@
   interface Props {
     place: OwnerPlace;
     onchanged: () => Promise<void>;
+    onedited: (hasUnsavedEdits: boolean) => void;
   }
-  let { place, onchanged }: Props = $props();
+  let { place, onchanged, onedited }: Props = $props();
 
   let editingId = $state<string | null>(null);
   let visitedOn = $state(todayInRome());
@@ -25,6 +26,7 @@
     editingId = null;
     visitedOn = todayInRome();
     note = "";
+    onedited(false);
   }
 
   function edit(visit: Visit) {
@@ -84,7 +86,7 @@
       </li>
     {/each}
   </ul>
-  <form onsubmit={submit}>
+  <form onsubmit={submit} oninput={() => onedited(true)}>
     <label>
       Data della visita
       <input type="date" required bind:value={visitedOn} bind:this={dateInput} />

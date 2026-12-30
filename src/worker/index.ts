@@ -11,7 +11,9 @@ import * as store from "./store";
 
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const MAX_LOGIN_BYTES = 4 * 1024;
-const PHOTO_CACHE_SECONDS = 7 * 24 * 60 * 60; // A photo never changes under the same id.
+// How long a photo can outlive its publication in a browser that already showed it.
+const GUEST_PHOTO_CACHE = "private, max-age=3600";
+const OWNER_PHOTO_CACHE = "no-store"; // Private photos must not outlive the session.
 
 const app = new Hono<AppEnv>();
 
@@ -33,6 +35,9 @@ app.onError((error, c) => {
 });
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 
+// The page behind a secret link. Any other unknown address, such as an old asset, is a 404.
+app.get("/s/*", (c) => c.env.ASSETS.fetch(new URL("/", c.req.url)));
+
 // Guests: read only, recommended places only.
 app.use("/api/s/:token/*", shareLinkOnly);
 app.get("/api/s/:token/places", async (c) =>
@@ -41,7 +46,7 @@ app.get("/api/s/:token/places", async (c) =>
 app.get("/api/s/:token/photos/:id", async (c) => {
   const id = c.req.param("id");
   if (!(await store.isPublishedPhoto(c.env.DB, id))) throw notFound();
-  return photoResponse(c, id);
+  return photoResponse(c, id, GUEST_PHOTO_CACHE);
 });
 
 // Owner session.
@@ -112,7 +117,7 @@ app.post("/api/owner/places/:id/photos", async (c) => {
   }
   return c.json({ id }, 201);
 });
-app.get("/api/owner/photos/:id", (c) => photoResponse(c, c.req.param("id")));
+app.get("/api/owner/photos/:id", (c) => photoResponse(c, c.req.param("id"), OWNER_PHOTO_CACHE));
 app.delete("/api/owner/photos/:id", async (c) => {
   const id = c.req.param("id");
   if (!(await store.deletePhoto(c.env.DB, id))) throw notFound();
@@ -141,12 +146,16 @@ async function readVisit(c: Context<AppEnv>): Promise<VisitInput> {
 }
 
 /** No upload date, ETag or other storage metadata: they would hint at when a visit happened. */
-async function photoResponse(c: Context<AppEnv>, id: string): Promise<Response> {
+async function photoResponse(
+  c: Context<AppEnv>,
+  id: string,
+  cacheControl: string,
+): Promise<Response> {
   const object = await c.env.PHOTOS.get(id);
   if (!object) throw notFound();
   return c.body(object.body, 200, {
     "Content-Type": "image/jpeg",
-    "Cache-Control": `private, max-age=${PHOTO_CACHE_SECONDS}, immutable`,
+    "Cache-Control": cacheControl,
   });
 }
 

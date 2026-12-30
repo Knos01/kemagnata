@@ -1,6 +1,6 @@
 const RECENT_MONTHS = 6;
 
-/** Calendar date (YYYY-MM-DD) in the owner's home time zone. */
+/** Calendar date (YYYY-MM-DD) in the app's time zone. */
 export function todayInRome(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(now);
 }

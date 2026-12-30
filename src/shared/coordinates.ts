@@ -13,8 +13,9 @@ const PAIR = String.raw`${NUMBER},[+\s]*${NUMBER}`;
 const PATTERNS = [
   new RegExp(`!3d${NUMBER}!4d${NUMBER}`),
   new RegExp(String.raw`[?&](?:q|query|ll|destination)=(?:loc:)?${PAIR}`),
-  // Coordinates written in the path; for directions the last ones are the destination.
-  new RegExp(String.raw`/maps/(?:search|place|dir)/(?:[^?]*/)?${PAIR}(?=[/?]|$)`),
+  new RegExp(String.raw`/maps/(?:search|place)/(?:[^?]*/)?${PAIR}(?=[/?]|$)`),
+  // Only the last stop of a directions link: an earlier one may be the home of the owner.
+  new RegExp(String.raw`/maps/dir/(?:[^?]*/)?${PAIR}(?=/?(?:[@?]|data=|$))`),
   // The view of a directions link is somewhere along the route, not at the place.
   new RegExp(String.raw`^(?!.*/maps/dir/).*@${NUMBER},${NUMBER}`),
   new RegExp(String.raw`^\s*${NUMBER}\s*,\s*${NUMBER}\s*$`),
