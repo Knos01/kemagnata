@@ -149,8 +149,10 @@ test("a verdict keeps texts written elsewhere, and the form waits for it", async
     [`/api/owner/places/${id}`, JSON.stringify({ ...body, review: "nuovo" })],
   );
 
+  let answer = () => {};
+  const isAnswered = new Promise<void>((done) => (answer = done));
   await page.route("**/api/owner/places/*/verdict", async (route) => {
-    await new Promise((done) => setTimeout(done, 1000));
+    await isAnswered;
     await route.continue();
   });
   await button(page, "Non mi ha convinto").click();
@@ -159,6 +161,7 @@ test("a verdict keeps texts written elsewhere, and the form waits for it", async
   await expect(button(page, "Modifica")).toHaveAttribute("aria-disabled", "true");
   await button(page, "Modifica").dispatchEvent("click");
   await expect(page.getByLabel("Recensione")).toHaveCount(0);
+  answer();
   await expect(button(page, "Modifica")).toHaveAttribute("aria-disabled", "false");
   await expect(page.getByText("nuovo", { exact: true })).toBeVisible();
   await button(page, "Modifica").click();
