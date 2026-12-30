@@ -3,6 +3,9 @@
   import type { GuestPlace, OwnerPlace, PlaceInput } from "../shared/place";
   import type { Coordinates } from "../shared/coordinates";
   import { matches, NO_FILTERS } from "../shared/filters";
+  import type { Vote, Votes } from "../shared/taste";
+  import { readVotes, writeVotes } from "./votes";
+  import TastePanel from "./components/TastePanel.svelte";
   import { ApiError, explain, guestApi, ownerApi, whenSessionExpires } from "./api";
   import FilterBar from "./components/FilterBar.svelte";
   import Login from "./components/Login.svelte";
@@ -29,6 +32,7 @@
   let filters = $state({ ...NO_FILTERS });
   let view = $state.raw<View>(LIST);
   let draft = $state.raw<Coordinates | null>(null);
+  let votes = $state.raw<Votes>(isOwner ? {} : readVotes());
   let hasUnsavedEdits = false;
   let notice = $state("");
   let nextNotice = ""; // For the view that opens next.
@@ -136,6 +140,17 @@
     await load();
   }
 
+  function vote(id: string, value: Vote | null) {
+    const { [id]: _, ...others } = votes;
+    votes = value ? { ...others, [id]: value } : others;
+    writeVotes(votes);
+  }
+
+  function clearVotes() {
+    votes = {};
+    writeVotes(votes);
+  }
+
   async function copyShareLink() {
     let link = "";
     try {
@@ -213,6 +228,8 @@
         <PlaceDetail
           place={selected}
           photoUrl={api.photoUrl}
+          vote={votes[selected.id]}
+          onvote={isOwner ? null : (value) => vote(selected.id, value)}
           onback={() => history.back()}
           onedit={() => openForm(selected.id)}
           onchanged={load}
@@ -222,6 +239,9 @@
       {/key}
     {:else}
       <FilterBar {places} {isOwner} bind:filters />
+      {#if !isOwner && places.length > 0}
+        <TastePanel {places} {visible} {votes} onvote={vote} onclear={clearVotes} onselect={open} />
+      {/if}
       <PlaceList places={visible} total={places.length} {isOwner} onselect={open} />
     {/if}
   </main>

@@ -351,6 +351,37 @@ search summary {
   gap: 0.75rem;
 }
 
+/* Taste */
+.taste {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--glaze);
+}
+.taste h2 {
+  font-size: 1.375rem;
+}
+.taste ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+:is(main, dialog) button[aria-pressed="true"] {
+  background: var(--cobalt);
+  color: var(--white);
+}
+:is(main, dialog) button.link {
+  justify-self: start;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+}
+
 /* Detail */
 .back {
   justify-self: start;

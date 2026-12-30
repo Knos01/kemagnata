@@ -36,6 +36,7 @@ All rows come from the owner's answers of 2026-12-29 unless noted.
 | FR-008 | A place can have several visits, each with date, note and photos. | confirmed | Visits can be added, corrected and removed. |
 | FR-009 | Photos of food and venue, without hidden date or position. | confirmed | A stored photo contains no metadata. |
 | FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed, Step 2 | A repeated import changes nothing that already exists. |
+| FR-011 | Guests say which recommended places they liked, and see how often they agree with the owner and what else they may like. | confirmed on 2026-12-30 | The votes never leave the browser; every suggestion gives its reason. |
 
 ## Domain rules and authority
 
@@ -73,7 +74,8 @@ See [arc42 section 10](../arc42/README.md#10-quality-requirements).
 ## Non-goals and deferred work
 
 - Free-form questions answered by AI: deferred to [Step 3](../roadmap/step-3-free-form-questions.md).
-- Several owners, guest accounts, comments and ratings by others: not planned.
+- Several owners, guest accounts and comments by others: not planned. Votes on the server are open
+  as [OD-007](../open-decisions.md).
 - Writing back to Google Maps, native apps and offline input: not planned.
 
 ## Open questions and acceptance

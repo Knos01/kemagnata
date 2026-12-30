@@ -33,22 +33,23 @@ Google Maps import, address search, free-form questions, offline use.
 | Every owner address refuses requests without login | met locally |
 | Places, visits and photos can be added, corrected and removed | met locally; photos can be added and removed |
 | Search and every filter narrow map and list | met locally |
+| A guest compares tastes and gets suggestions with a reason (added on 2026-12-30) | met locally with invented places |
 | Usable at phone and desktop size | met in Chromium; not tried on a real phone or Safari |
 | Deployed to the owner's account and tried by the owner | not started |
 
 ## Exit decisions
 
-OD-005 in the [register](../open-decisions.md): backup.
+OD-005 and OD-008 in the [register](../open-decisions.md): backup, and protection of the home area.
 
 ## Validation and evidence
 
-Run on 2026-12-29 on Windows 11 with Node.js 22.23, on the working tree of the review
-fixes:
+Run on 2026-12-30 on Windows 11 with Node.js 22.23, on the working tree of the taste
+feature:
 
 | Check | Boundary | Result |
 | --- | --- | --- |
-| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 55 passed |
-| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 38 passed |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 60 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 40 passed |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |
 

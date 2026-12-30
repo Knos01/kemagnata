@@ -11,6 +11,8 @@ proposed default, a successful experiment, or the absence of an owner reply.
 | OD-004 | Is Kemagnata the final name, and is a domain wanted? | cross-cutting | open | The owner keeps the name "for now". The free `workers.dev` address works without a domain. | Project owner | Before buying a domain | [AD-001](arc42/decisions/AD-001-project-name.md) |
 | OD-005 | How often are data and photos backed up, and where? | `database`, `photo-store` | open | Proposal: a monthly manual export, see [operations](operations/README.md). | Project owner | Step 1 exit | none |
 | OD-006 | How are exported Google photos matched to places? | `worker`, `web` | open | Proposal: nearest place and date, with confirmation of uncertain cases. Needs a real export. | Project owner | Step 2 start | [Step 2](roadmap/step-2-google-maps-import.md) |
+| OD-007 | Should guests' votes be stored on the server, so that the owner sees them and guests are compared with each other? | `worker`, `database`, `web` | open | Proposal: after real use of the browser version, with a nickname, a notice and deletion. | Project owner | When the owner wants stage B | [AD-027](arc42/decisions/AD-027-votes-stay-in-the-browser.md) |
+| OD-008 | How is the area where the owner lives protected, when many shared places are close together? | `worker`, `web` | open | Guests see exact positions, and clusters can hint at a home. Proposal: a per-place "keep private" reminder, or approximate positions inside an area stored only as a secret. | Project owner | Before the first deployment | [AD-004](arc42/decisions/AD-004-verdicts-and-visibility.md) |
 
 Add further questions discovered during initialization using stable
 `OD-NNN` identifiers. Link relevant ADRs, experiments, and affected step

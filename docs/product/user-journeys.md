@@ -11,6 +11,9 @@ Requirements: FR-001, FR-002, FR-006, FR-007.
 3. Filters and search narrow both together.
 4. A place opens with review, photos, options and a link to Google Maps.
 
+5. The guest says which places they liked. After three answers the page shows how often they agree
+   with the owner; from the first liked place it suggests similar ones with the reason (FR-011).
+
 A changed or wrong link explains that a new one is needed. If nothing matches, the page
 suggests fewer filters. If the map service fails, the list keeps working.
 
