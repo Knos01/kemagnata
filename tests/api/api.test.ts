@@ -115,11 +115,18 @@ test("a photo stops being public when its place is no longer recommended", async
   expect((await call("PUT", `/api/owner/places/${id}`, update)).status).toBe(204);
 
   expect((await call("GET", `${GUEST}/photos/${photoId}`)).status).toBe(404);
-  expect((await call("GET", `/api/owner/photos/${photoId}`)).status).toBe(200);
+  const ownerPhoto = await call("GET", `/api/owner/photos/${photoId}`);
+  expect(ownerPhoto.status).toBe(200);
+  expect(ownerPhoto.headers.get("Cache-Control")).toBe("no-store");
 });
 
 test("a wrong share token is refused", async () => {
   expect((await call("GET", `/api/s/${"x".repeat(32)}/places`)).status).toBe(404);
+});
+
+test("an oversized login is refused before it is read", async () => {
+  const response = await call("POST", "/api/login", { passphrase: "x".repeat(5000) });
+  expect(response.status).toBe(413);
 });
 
 test("the wrong passphrase does not open a session", async () => {

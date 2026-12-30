@@ -12,20 +12,25 @@
   let busy = $state(false);
 
   async function upload(input: HTMLInputElement) {
+    // The owner may open another place while the photos are still travelling.
+    const target = { placeId, visitId };
     const files = [...(input.files ?? [])];
     const failed: string[] = [];
     busy = true;
     for (const [index, file] of files.entries()) {
       message = `Carico la foto ${index + 1} di ${files.length}`;
       try {
-        await ownerApi.createPhoto(placeId, visitId, await preparePhoto(file));
+        await ownerApi.createPhoto(target.placeId, target.visitId, await preparePhoto(file));
       } catch {
         failed.push(file.name);
       }
     }
     busy = false;
     input.value = "";
-    message = failed.length > 0 ? `Non caricate: ${failed.join(", ")}. Prova in formato JPEG.` : "";
+    message =
+      failed.length > 0
+        ? `Non caricate: ${failed.join(", ")}. Controlla la connessione o prova in formato JPEG.`
+        : "";
     await onchanged();
   }
 </script>

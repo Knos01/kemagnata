@@ -32,6 +32,8 @@ Use the quiet `positron` style so that markers stand out. Attribution is always 
   still works and one URL changes the provider.
 - OpenFreeMap receives visitors' IP addresses and the map areas they look at, never the
   secret link.
+- "Usa dove sono ora" moves the map there, so OpenFreeMap also sees that area. It happens only
+  when the owner presses the button.
 
 ## Acceptance or resolution
 

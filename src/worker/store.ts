@@ -1,7 +1,7 @@
 import type { GuestPlace, OwnerPlace, PlaceInput, Verdict, VisitInput } from "../shared/place";
-import { isRecent } from "../shared/recency";
+import { recentCutoff } from "../shared/recency";
 
-interface PlaceRow {
+interface PublicPlaceRow {
   id: string;
   name: string;
   lat: number;
@@ -10,13 +10,18 @@ interface PlaceRow {
   country: string;
   cuisine: string;
   price_level: number | null;
-  verdict: Verdict;
   vegetarian_options: number;
   vegan_options: number;
   occasions: string;
   tags: string;
   review: string;
+}
+interface OwnerPlaceRow extends PublicPlaceRow {
+  verdict: Verdict;
   private_note: string;
+}
+interface GuestPlaceRow extends PublicPlaceRow {
+  latest_visit: string | null;
 }
 interface VisitRow {
   id: string;
@@ -30,30 +35,66 @@ interface PhotoRow {
   visit_id: string | null;
 }
 
+const PUBLIC_COLUMNS = `id, name, lat, lng, city, country, cuisine, price_level,
+  vegetarian_options, vegan_options, occasions, tags, review`;
+
 export async function listOwnerPlaces(db: D1Database, today: string): Promise<OwnerPlace[]> {
   const [places, visits, photos] = await db.batch([
-    db.prepare("SELECT * FROM places ORDER BY name COLLATE NOCASE, id"),
-    db.prepare("SELECT * FROM visits ORDER BY visited_on DESC, id"),
-    db.prepare("SELECT * FROM photos ORDER BY id"),
+    db.prepare(
+      `SELECT ${PUBLIC_COLUMNS}, verdict, private_note FROM places ORDER BY name COLLATE NOCASE, id`,
+    ),
+    db.prepare("SELECT id, place_id, visited_on, note FROM visits ORDER BY visited_on DESC, id"),
+    db.prepare("SELECT id, place_id, visit_id FROM photos ORDER BY id"),
   ]);
   const visitsByPlace = Map.groupBy(visits!.results as VisitRow[], (row) => row.place_id);
   const photosByPlace = Map.groupBy(photos!.results as PhotoRow[], (row) => row.place_id);
-  return (places!.results as PlaceRow[]).map((row) =>
-    toOwnerPlace(row, visitsByPlace.get(row.id) ?? [], photosByPlace.get(row.id) ?? [], today),
-  );
+  const cutoff = recentCutoff(today);
+
+  return (places!.results as OwnerPlaceRow[]).map((row) => {
+    const ownVisits = visitsByPlace.get(row.id) ?? [];
+    const latestVisit = ownVisits[0]?.visited_on;
+    return {
+      ...publicFields(row),
+      visitedRecently: latestVisit !== undefined && latestVisit > cutoff,
+      verdict: row.verdict,
+      privateNote: row.private_note,
+      visits: ownVisits.map(({ id, visited_on, note }) => ({ id, visitedOn: visited_on, note })),
+      photos: (photosByPlace.get(row.id) ?? []).map(({ id, visit_id }) => ({
+        id,
+        visitId: visit_id,
+      })),
+    };
+  });
 }
 
+/** Hidden places, private notes and verdicts are not even read from the database. */
 export async function listGuestPlaces(db: D1Database, today: string): Promise<GuestPlace[]> {
-  const places = await listOwnerPlaces(db, today);
-  return places.filter((place) => place.verdict === "recommended").map(toGuestPlace);
+  const [places, photos] = await db.batch([
+    db.prepare(
+      `SELECT ${PUBLIC_COLUMNS},
+         (SELECT max(visited_on) FROM visits WHERE place_id = places.id) AS latest_visit
+       FROM places WHERE verdict = 'recommended' ORDER BY name COLLATE NOCASE, id`,
+    ),
+    db.prepare(
+      `SELECT photos.id, photos.place_id FROM photos JOIN places ON places.id = photos.place_id
+       WHERE places.verdict = 'recommended' ORDER BY photos.id`,
+    ),
+  ]);
+  const photosByPlace = Map.groupBy(
+    photos!.results as Pick<PhotoRow, "id" | "place_id">[],
+    (row) => row.place_id,
+  );
+  const cutoff = recentCutoff(today);
+
+  return (places!.results as GuestPlaceRow[]).map((row) => ({
+    ...publicFields(row),
+    visitedRecently: row.latest_visit !== null && row.latest_visit > cutoff,
+    photos: (photosByPlace.get(row.id) ?? []).map(({ id }) => ({ id })),
+  }));
 }
 
-function toOwnerPlace(
-  row: PlaceRow,
-  visits: VisitRow[],
-  photos: PhotoRow[],
-  today: string,
-): OwnerPlace {
+/** Fields are listed one by one, so a new private field is never published by accident. */
+function publicFields(row: PublicPlaceRow): Omit<GuestPlace, "visitedRecently" | "photos"> {
   return {
     id: row.id,
     name: row.name,
@@ -63,44 +104,11 @@ function toOwnerPlace(
     country: row.country,
     cuisine: row.cuisine,
     priceLevel: row.price_level,
-    verdict: row.verdict,
     vegetarianOptions: row.vegetarian_options === 1,
     veganOptions: row.vegan_options === 1,
     occasions: JSON.parse(row.occasions) as string[],
     tags: JSON.parse(row.tags) as string[],
     review: row.review,
-    privateNote: row.private_note,
-    visitedRecently: isRecent(
-      visits.map((visit) => visit.visited_on),
-      today,
-    ),
-    visits: visits.map((visit) => ({
-      id: visit.id,
-      visitedOn: visit.visited_on,
-      note: visit.note,
-    })),
-    photos: photos.map((photo) => ({ id: photo.id, visitId: photo.visit_id })),
-  };
-}
-
-/** Fields are listed one by one, so a new private field is never published by accident. */
-function toGuestPlace(place: OwnerPlace): GuestPlace {
-  return {
-    id: place.id,
-    name: place.name,
-    lat: place.lat,
-    lng: place.lng,
-    city: place.city,
-    country: place.country,
-    cuisine: place.cuisine,
-    priceLevel: place.priceLevel,
-    vegetarianOptions: place.vegetarianOptions,
-    veganOptions: place.veganOptions,
-    occasions: place.occasions,
-    tags: place.tags,
-    review: place.review,
-    visitedRecently: place.visitedRecently,
-    photos: place.photos.map((photo) => ({ id: photo.id })),
   };
 }
 

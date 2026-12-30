@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { GuestPlace, OwnerPlace } from "../../shared/place";
-  import { ownerApi } from "../api";
+  import { explain, ownerApi } from "../api";
+  import { focusHeading } from "../focus";
   import { cityAndCountry, price, VERDICT_LABELS } from "../labels";
   import PhotoUpload from "./PhotoUpload.svelte";
   import Visits from "./Visits.svelte";
@@ -11,9 +12,10 @@
     onback: () => void;
     onedit: () => void;
     onchanged: () => Promise<void>;
-    ondeleted: () => void;
+    onedited: (hasUnsavedEdits: boolean) => void;
+    ondeleted: (id: string) => void;
   }
-  let { place, photoUrl, onback, onedit, onchanged, ondeleted }: Props = $props();
+  let { place, photoUrl, onback, onedit, onchanged, onedited, ondeleted }: Props = $props();
 
   const owned = $derived("verdict" in place ? place : null);
   const directions = $derived(
@@ -34,14 +36,18 @@
     try {
       await action();
       await after();
-    } catch {
-      error = "Modifica non salvata. Controlla la connessione e riprova.";
+    } catch (cause) {
+      error = explain(cause, "Modifica non salvata. Controlla la connessione e riprova.");
     }
   }
 
   function removePlace() {
     if (confirm(`Eliminare "${place.name}" con le sue visite e foto? Non si può annullare.`)) {
-      void attempt(() => ownerApi.deletePlace(place.id), ondeleted);
+      const { id } = place;
+      void attempt(
+        () => ownerApi.deletePlace(id),
+        () => ondeleted(id),
+      );
     }
   }
 
@@ -54,7 +60,7 @@
 
 <article>
   <button class="back" onclick={onback}>Tutti i posti</button>
-  <h2>{place.name}</h2>
+  <h2 tabindex="-1" {@attach focusHeading}>{place.name}</h2>
   <p class="details">
     {[place.cuisine, cityAndCountry(place), place.priceLevel && price(place.priceLevel)]
       .filter(Boolean)
@@ -88,7 +94,7 @@
       </section>
     {/if}
     <PhotoUpload placeId={owned.id} visitId={null} {onchanged} />
-    <Visits place={owned} {onchanged} />
+    <Visits place={owned} {onchanged} {onedited} />
     <p class="error" role="alert">{error}</p>
     <div class="actions">
       <button class="primary" onclick={onedit}>Modifica</button>

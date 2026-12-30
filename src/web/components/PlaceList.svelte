@@ -18,7 +18,7 @@
   <ul class="menu">
     {#each places as place (place.id)}
       <li>
-        <button onclick={() => onselect(place.id)}>
+        <button data-place={place.id} onclick={() => onselect(place.id)}>
           <span class="dish">
             <span class="name">{place.name}</span>
             {#if place.priceLevel}

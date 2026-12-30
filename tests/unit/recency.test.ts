@@ -1,23 +1,14 @@
 import { expect, test } from "vitest";
-import { addDays, isRecent, todayInRome } from "../../src/shared/recency";
+import { addDays, recentCutoff, todayInRome } from "../../src/shared/recency";
 
 test.each([
-  ["2026-12-29", true],
-  ["2026-06-30", true],
-  ["2026-06-29", false], // Exactly six months is no longer "less than six months".
-  ["2020-01-01", false],
-])("a visit on %s seen on 2026-12-29 is recent: %s", (date, expected) => {
-  expect(isRecent([date], "2026-12-29")).toBe(expected);
-});
-
-test("the cutoff uses the last day of a shorter month", () => {
-  expect(isRecent(["2026-02-28"], "2026-08-31")).toBe(false);
-  expect(isRecent(["2026-03-01"], "2026-08-31")).toBe(true);
-});
-
-test("the latest visit decides, and no visits means not recent", () => {
-  expect(isRecent(["2020-01-01", "2026-12-01"], "2026-12-29")).toBe(true);
-  expect(isRecent([], "2026-12-29")).toBe(false);
+  // A visit on 2026-06-29 is exactly six months old, so no longer "less than six months".
+  ["2026-12-29", "2026-06-29"],
+  ["2026-08-31", "2026-02-28"],
+  ["2024-08-31", "2024-02-29"],
+  ["2026-03-15", "2025-09-15"],
+])("on %s, recent visits are those after %s", (today, cutoff) => {
+  expect(recentCutoff(today)).toBe(cutoff);
 });
 
 test("today follows the Rome calendar and days cross the year", () => {

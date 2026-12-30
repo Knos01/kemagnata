@@ -1,104 +1,195 @@
 <script lang="ts">
-  import type { GuestPlace, OwnerPlace } from "../shared/place";
+  import { tick } from "svelte";
+  import type { GuestPlace, OwnerPlace, PlaceInput } from "../shared/place";
   import type { Coordinates } from "../shared/coordinates";
   import { matches, NO_FILTERS } from "../shared/filters";
-  import { ApiError, guestApi, ownerApi } from "./api";
+  import { ApiError, explain, guestApi, ownerApi, whenSessionExpires } from "./api";
   import FilterBar from "./components/FilterBar.svelte";
   import Login from "./components/Login.svelte";
   import PlaceDetail from "./components/PlaceDetail.svelte";
   import PlaceForm from "./components/PlaceForm.svelte";
   import PlaceList from "./components/PlaceList.svelte";
-  import PlacesMap from "./components/PlacesMap.svelte";
+
+  type View = { name: "list" | "detail" | "form"; id: string | null };
+  const LIST: View = { name: "list", id: null };
+  const STALE_LIST = "Elenco non aggiornato. Controlla la connessione.";
+
+  // The map is ten times larger than the rest: it downloads alongside and never delays the list.
+  const mapComponent = import("./components/PlacesMap.svelte");
+  mapComponent.catch(() => {}); // The page shows the failure once the list is ready.
 
   const shareToken = /^\/s\/([^/]+)/.exec(location.pathname)?.[1];
   const isOwner = !shareToken;
   const api = shareToken ? guestApi(decodeURIComponent(shareToken)) : ownerApi;
 
   let status = $state<"loading" | "ready" | "login" | "bad-link" | "error">("loading");
-  let places = $state<(GuestPlace | OwnerPlace)[]>([]);
+  let isSessionExpired = $state(false);
+  let loginDialog = $state<HTMLDialogElement>();
+  let places = $state.raw<(GuestPlace | OwnerPlace)[]>([]);
   let filters = $state({ ...NO_FILTERS });
-  let view = $state<"list" | "detail" | "form">("list");
-  let selectedId = $state<string | null>(null);
-  let draft = $state<Coordinates | null>(null);
+  let view = $state.raw<View>(LIST);
+  let draft = $state.raw<Coordinates | null>(null);
+  let hasUnsavedEdits = false;
   let notice = $state("");
+  let nextNotice = ""; // For the view that opens next.
+  let latestLoad = 0;
 
   const visible = $derived(places.filter((place) => matches(place, filters)));
-  const selected = $derived(places.find((place) => place.id === selectedId) ?? null);
+  const selected = $derived(places.find((place) => place.id === view.id) ?? null);
+
+  whenSessionExpires(() => {
+    if (status === "ready") isSessionExpired = true;
+  });
 
   async function load() {
+    const current = ++latestLoad;
     try {
-      places = await api.places();
+      const answer = await api.places();
+      if (current !== latestLoad) return; // A newer answer is on its way.
+      places = answer;
       status = "ready";
+      if (notice === STALE_LIST) notice = "";
     } catch (error) {
+      if (current !== latestLoad) return;
       const code = error instanceof ApiError ? error.status : 0;
-      if (code === 401) status = "login";
+      if (status === "ready") {
+        notice = explain(error, STALE_LIST);
+      } else if (code === 401) status = "login";
       else if (code === 404 && !isOwner) status = "bad-link";
       else status = "error";
     }
   }
 
+  /*
+   * Each view is a browser history entry, so the phone's Back button moves inside the app.
+   * The order is always list, detail, form; moving between places replaces the detail.
+   */
+  history.replaceState(LIST, "");
+
+  function show(next: View) {
+    // The browser history can still name a place that was deleted.
+    if (next.id && !places.some((place) => place.id === next.id)) next = LIST;
+    const previousId = view.id;
+    view = next;
+    notice = nextNotice;
+    nextNotice = "";
+    hasUnsavedEdits = false;
+    const place = next.name === "form" ? places.find((item) => item.id === next.id) : null;
+    draft = place ? { lat: place.lat, lng: place.lng } : null;
+    if (next.name === "list" && previousId) {
+      void tick().then(() =>
+        document.querySelector<HTMLElement>(`[data-place="${previousId}"]`)?.focus(),
+      );
+    }
+  }
+
+  function navigate(next: View, method: "pushState" | "replaceState" = "pushState") {
+    history[method](next, "");
+    show(next);
+  }
+
+  const mayLeave = () => !hasUnsavedEdits || confirm("Uscire senza salvare le modifiche?");
+
+  function onpopstate(event: PopStateEvent) {
+    if (!mayLeave()) {
+      history.pushState(view, "");
+      return;
+    }
+    show((event.state as View | null) ?? LIST);
+  }
+
   function open(id: string) {
-    if (view === "form") return; // The map is choosing a position.
-    selectedId = id;
-    view = "detail";
+    if (view.name === "form") return; // The map is choosing a position.
+    if (view.id === id || !mayLeave()) return;
+    navigate({ name: "detail", id }, view.name === "detail" ? "replaceState" : "pushState");
     document.getElementById("panel")?.scrollIntoView({ block: "nearest" });
   }
 
-  function showList() {
-    selectedId = null;
-    draft = null;
-    view = "list";
-  }
-
-  function openForm(place: OwnerPlace | null) {
-    selectedId = place?.id ?? null;
-    draft = place ? { lat: place.lat, lng: place.lng } : null;
-    view = "form";
+  function openForm(id: string | null) {
+    if (!mayLeave()) return;
+    navigate({ name: "form", id });
     scrollTo({ top: 0 });
   }
 
-  async function saved(id: string) {
+  async function saved(id: string, input: PlaceInput, isOpen: () => boolean) {
+    if (isOpen()) hasUnsavedEdits = false;
+    const previous = places.find((place) => place.id === id);
+    // Shown at once: if the refresh fails, a second edit must not start from the old text.
+    const empty = { visitedRecently: false, visits: [], photos: [] };
+    places = [
+      ...places.filter((place) => place !== previous),
+      { ...empty, ...previous, ...input, id },
+    ];
     await load();
-    draft = null;
-    selectedId = id;
-    view = "detail";
+    if (!isOpen()) return; // The owner is already elsewhere.
+    nextNotice = notice;
+    if (!previous) navigate({ name: "detail", id }, "replaceState");
+    else history.back();
+  }
+
+  async function deleted(id: string) {
+    places = places.filter((place) => place.id !== id);
+    if (view.id === id) {
+      hasUnsavedEdits = false;
+      history.go(view.name === "form" ? -2 : -1);
+    }
+    await load();
   }
 
   async function copyShareLink() {
-    const link = await ownerApi.shareLink();
+    let link = "";
     try {
+      link = await ownerApi.shareLink();
       await navigator.clipboard.writeText(link);
       notice = "Link copiato. Chi lo riceve vede solo i posti consigliati.";
-    } catch {
-      notice = link;
+    } catch (error) {
+      notice = link || explain(error, "Link non copiato. Controlla la connessione e riprova.");
     }
   }
 
   async function logOut() {
-    await ownerApi.logOut();
-    places = [];
-    showList();
-    status = "login";
+    try {
+      await ownerApi.logOut();
+      latestLoad++; // An answer still on its way must not bring the places back.
+      places = [];
+      status = "login";
+    } catch {
+      notice = "Non sei uscito. Controlla la connessione e riprova.";
+    }
   }
 
   void load();
 </script>
 
+<svelte:window {onpopstate} />
+
 {#if status === "login"}
-  <Login onsuccess={load} />
+  <main><Login onsuccess={load} /></main>
 {:else if status === "ready"}
-  <PlacesMap
-    places={view === "form" ? [] : visible}
-    {selectedId}
-    {draft}
-    picking={view === "form"}
-    onselect={open}
-    onpick={(coordinates) => (draft = coordinates)}
-  />
+  {#snippet noMap()}
+    <p class="map no-map">La mappa non si è caricata. L'elenco funziona lo stesso.</p>
+  {/snippet}
+  <svelte:boundary failed={noMap}>
+    {#await mapComponent then { default: PlacesMap }}
+      <PlacesMap
+        places={view.name === "form" ? [] : visible}
+        selectedId={view.id}
+        {draft}
+        picking={view.name === "form"}
+        onselect={open}
+        onpick={(coordinates) => {
+          draft = coordinates;
+          hasUnsavedEdits = true;
+        }}
+      />
+    {:catch}
+      {@render noMap()}
+    {/await}
+  </svelte:boundary>
   <main id="panel">
     <header>
       <h1>Kemagnata</h1>
-      {#if isOwner && view === "list"}
+      {#if isOwner && view.name === "list"}
         <nav aria-label="Gestione">
           <button class="primary" onclick={() => openForm(null)}>Aggiungi posto</button>
           <button onclick={copyShareLink}>Copia link</button>
@@ -108,31 +199,51 @@
     </header>
     <p class="notice" role="status">{notice}</p>
 
-    {#if view === "form"}
+    {#if view.name === "form"}
       <PlaceForm
         place={selected as OwnerPlace | null}
         known={places as OwnerPlace[]}
         bind:position={draft}
         onsaved={saved}
-        oncancel={() => (selected ? ((draft = null), (view = "detail")) : showList())}
+        onedited={() => (hasUnsavedEdits = true)}
+        oncancel={() => history.back()}
       />
-    {:else if view === "detail" && selected}
-      <PlaceDetail
-        place={selected}
-        photoUrl={api.photoUrl}
-        onback={showList}
-        onedit={() => openForm(selected as OwnerPlace)}
-        onchanged={load}
-        ondeleted={async () => {
-          showList();
-          await load();
-        }}
-      />
+    {:else if view.name === "detail" && selected}
+      {#key selected.id}
+        <PlaceDetail
+          place={selected}
+          photoUrl={api.photoUrl}
+          onback={() => history.back()}
+          onedit={() => openForm(selected.id)}
+          onchanged={load}
+          onedited={(isDirty) => (hasUnsavedEdits = isDirty)}
+          ondeleted={deleted}
+        />
+      {/key}
     {:else}
       <FilterBar {places} {isOwner} bind:filters />
       <PlaceList places={visible} total={places.length} {isOwner} onselect={open} />
     {/if}
   </main>
+  {#if isSessionExpired}
+    <dialog
+      bind:this={loginDialog}
+      aria-label="Accesso"
+      {@attach (dialog) => dialog.showModal()}
+      onclose={() => {
+        isSessionExpired = false;
+        document.querySelector<HTMLElement>("#panel h2")?.focus();
+      }}
+    >
+      <Login
+        expired
+        onsuccess={() => {
+          loginDialog?.close();
+          void load();
+        }}
+      />
+    </dialog>
+  {/if}
 {:else}
   <main class="message">
     <h1>Kemagnata</h1>

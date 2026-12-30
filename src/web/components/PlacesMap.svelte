@@ -8,7 +8,8 @@
     setWorkerUrl,
   } from "maplibre-gl";
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-  import { onMount } from "svelte";
+  import "maplibre-gl/dist/maplibre-gl.css";
+  import { onMount, untrack } from "svelte";
   import type { Coordinates } from "../../shared/coordinates";
   import type { GuestPlace } from "../../shared/place";
 
@@ -51,7 +52,9 @@
     instance.addControl(new AttributionControl({ compact: true }), "top-right");
     instance.addControl(new NavigationControl({ showCompass: false }), "top-right");
     instance.on("click", (event) => {
-      if (picking) onpick({ lat: event.lngLat.lat, lng: event.lngLat.lng });
+      // Beyond the date line the map repeats itself with longitudes over 180.
+      const { lat, lng } = event.lngLat.wrap();
+      if (picking) onpick({ lat, lng });
     });
     if (places.length > 0) {
       const bounds = new LngLatBounds();
@@ -72,6 +75,13 @@
   });
 
   $effect(() => {
+    void places; // New markers need the class again.
+    for (const element of container.querySelectorAll<HTMLElement>(".plate[data-id]")) {
+      element.classList.toggle("selected", element.dataset.id === selectedId);
+    }
+  });
+
+  $effect(() => {
     if (!map || !draft) return;
     const element = document.createElement("div");
     element.className = "plate draft";
@@ -79,8 +89,9 @@
     return () => marker.remove();
   });
 
+  // Follows the selection only: reloading the places must not undo the reader's panning.
   $effect(() => {
-    const target = draft ?? places.find((place) => place.id === selectedId);
+    const target = draft ?? untrack(() => places).find((place) => place.id === selectedId);
     if (!map || !target) return;
     map.easeTo({
       center: [target.lng, target.lat],
@@ -96,7 +107,7 @@
     element.className = "plate";
     if ("verdict" in place) element.dataset.verdict = String(place.verdict);
     element.classList.toggle("recent", place.visitedRecently);
-    element.classList.toggle("selected", place.id === selectedId);
+    element.dataset.id = place.id;
     element.setAttribute("aria-label", place.name);
     element.title = place.name;
     element.addEventListener("click", () => onselect(place.id));

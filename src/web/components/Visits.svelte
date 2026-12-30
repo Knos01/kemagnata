@@ -1,20 +1,23 @@
 <script lang="ts">
   import type { OwnerPlace, Visit } from "../../shared/place";
   import { todayInRome } from "../../shared/recency";
-  import { ownerApi } from "../api";
+  import { explain, ownerApi } from "../api";
   import { formatDate } from "../labels";
   import PhotoUpload from "./PhotoUpload.svelte";
 
   interface Props {
     place: OwnerPlace;
     onchanged: () => Promise<void>;
+    onedited: (hasUnsavedEdits: boolean) => void;
   }
-  let { place, onchanged }: Props = $props();
+  let { place, onchanged, onedited }: Props = $props();
 
   let editingId = $state<string | null>(null);
   let visitedOn = $state(todayInRome());
   let note = $state("");
   let error = $state("");
+  let busy = $state(false);
+  let dateInput: HTMLInputElement;
 
   const photoCount = (visit: Visit) =>
     place.photos.filter((photo) => photo.visitId === visit.id).length;
@@ -23,22 +26,29 @@
     editingId = null;
     visitedOn = todayInRome();
     note = "";
+    onedited(false);
   }
 
   function edit(visit: Visit) {
     editingId = visit.id;
     visitedOn = visit.visitedOn;
     note = visit.note;
+    dateInput.scrollIntoView({ block: "center" });
+    dateInput.focus({ preventScroll: true });
   }
 
-  async function attempt(action: () => Promise<unknown>) {
+  async function attempt(action: () => Promise<unknown>, closesForm: boolean) {
+    if (busy) return;
+    busy = true;
     error = "";
     try {
       await action();
-      reset();
+      if (closesForm) reset();
       await onchanged();
-    } catch {
-      error = "Visita non salvata. Controlla che la data non sia futura e riprova.";
+    } catch (cause) {
+      error = explain(cause, "Visita non salvata. Controlla data e connessione, poi riprova.");
+    } finally {
+      busy = false;
     }
   }
 
@@ -46,14 +56,15 @@
     event.preventDefault();
     const input = { visitedOn, note };
     const id = editingId;
-    void attempt(() =>
-      id ? ownerApi.updateVisit(id, input) : ownerApi.createVisit(place.id, input),
+    void attempt(
+      () => (id ? ownerApi.updateVisit(id, input) : ownerApi.createVisit(place.id, input)),
+      true,
     );
   }
 
   function remove(visit: Visit) {
     if (confirm(`Eliminare la visita del ${formatDate(visit.visitedOn)}? Le foto restano.`)) {
-      void attempt(() => ownerApi.deleteVisit(visit.id));
+      void attempt(() => ownerApi.deleteVisit(visit.id), visit.id === editingId);
     }
   }
 </script>
@@ -75,10 +86,10 @@
       </li>
     {/each}
   </ul>
-  <form onsubmit={submit}>
+  <form onsubmit={submit} oninput={() => onedited(true)}>
     <label>
       Data della visita
-      <input type="date" required bind:value={visitedOn} />
+      <input type="date" required bind:value={visitedOn} bind:this={dateInput} />
     </label>
     <label>
       Nota della visita
@@ -86,7 +97,7 @@
     </label>
     <p class="error" role="alert">{error}</p>
     <div class="actions">
-      <button>{editingId ? "Salva visita" : "Aggiungi visita"}</button>
+      <button disabled={busy}>{editingId ? "Salva visita" : "Aggiungi visita"}</button>
       {#if editingId}<button type="button" onclick={reset}>Annulla</button>{/if}
     </div>
   </form>

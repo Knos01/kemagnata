@@ -30,8 +30,10 @@ jobs:
             run: pnpm check:format && pnpm check:types
           - name: tests
             run: pnpm test
-          - name: browser tests
-            run: pnpm exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e
+          - name: browser tests, desktop
+            run: pnpm exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e --project desktop
+          - name: browser tests, phone
+            run: pnpm exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e --project phone
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
