@@ -114,6 +114,8 @@ test("the globe shows dishes, hides the far side and can surprise", async ({ pag
   await openPlace(page, "Ramen Inventato");
   await expect(covered).toHaveCount(0);
   await expect(ramen).toHaveClass(/selected/);
+  const link = await page.getByRole("link", { name: "Portami qui" }).getAttribute("href");
+  expect(new URL(link!).searchParams.get("query")).toMatch(/^Ramen Inventato, /);
   await page.getByRole("button", { name: "Tutti i posti" }).click();
   await expect(covered).toHaveCount(1, { timeout: 15_000 });
 

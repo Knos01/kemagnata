@@ -3,6 +3,7 @@
   import { explain, ownerApi } from "../api";
   import { focusHeading } from "../focus";
   import { foodFor } from "../food";
+  import { mapsLink } from "../place-link";
   import { cityAndCountry, price, VERDICT_LABELS } from "../labels";
   import type { Vote } from "../../shared/taste";
   import WishButton from "./WishButton.svelte";
@@ -48,9 +49,6 @@
   }: Props = $props();
 
   const owned = $derived("verdict" in place ? place : null);
-  const directions = $derived(
-    `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`,
-  );
   const options = $derived(
     [
       place.vegetarianOptions && "opzioni vegetariane",
@@ -202,7 +200,7 @@
 
   <footer class="place-actions">
     <p role="status">{shareMessage}</p>
-    <a class="go" href={directions} target="_blank" rel="noreferrer">Portami qui</a>
+    <a class="go" href={mapsLink(place)} target="_blank" rel="noreferrer">Portami qui</a>
     {#if !owned || owned.verdict === "recommended"}
       <button aria-label="Condividi questo posto" onclick={share}>Condividi</button>
     {/if}

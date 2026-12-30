@@ -52,7 +52,7 @@ lighter map, the new list features, the review import and the new look:
 
 | Check | Boundary | Result |
 | --- | --- | --- |
-| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 122 passed |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 123 passed |
 | `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap except where a test stalls it | 127 passed, 1 skipped on purpose |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |

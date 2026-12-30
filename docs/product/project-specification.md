@@ -61,7 +61,7 @@ See [user journeys](user-journeys.md).
 
 The owner's places, visits, notes and photos are personal data and stay in the owner's Cloudflare
 account. OpenFreeMap serves the map background and receives no place data. Google Maps receives
-coordinates only when someone follows a place's Google Maps link. Backup is described in
+the name and city of a place, or its coordinates, only when someone follows a place's Google Maps link. Backup is described in
 [operations](../operations/README.md).
 
 ## Quality requirements
