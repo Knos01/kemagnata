@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { create, GUEST_PATH, logIn, openPlace } from "./helpers";
+import { create, GUEST_PATH, logIn, manage, openPlace, openVisits } from "./helpers";
 
 /* What happens when the owner leaves a view, or the network fails, while something is pending. */
 
@@ -24,7 +24,7 @@ async function delay(page: Page, method: string, url: string, ms: number) {
 }
 
 async function fillNewPlace(page: Page, name: string) {
-  await button(page, "Aggiungi posto").click();
+  await manage(page, "Aggiungi posto");
   await page.getByLabel("Nome").fill(name);
   await page.getByLabel("Link di Google Maps o coordinate").fill("-36, -66");
   await page.getByLabel("Link di Google Maps o coordinate").blur();
@@ -37,7 +37,7 @@ test("a save that ends late does not replace the form opened next", async ({ pag
   await button(page, "Salva posto").click();
   page.once("dialog", (dialog) => dialog.accept());
   await button(page, "Annulla").click();
-  await button(page, "Aggiungi posto").click();
+  await manage(page, "Aggiungi posto");
   await page.getByLabel("Nome").fill("sto scrivendo");
   await saved;
   await page.waitForTimeout(500);
@@ -48,14 +48,15 @@ test("a delete that ends late does not leave the app", async ({ page }) => {
   await delay(page, "DELETE", "**/api/owner/places/*", 1200);
   await openPlace(page, place.name);
   page.once("dialog", (dialog) => dialog.accept());
+  await button(page, "Solo per me").click();
   await button(page, "Elimina posto").click();
   await button(page, "Tutti i posti").click();
   await expect(page.locator(".menu").getByRole("button", { name: place.name })).toHaveCount(0);
   await page.waitForTimeout(300);
-  await expect(button(page, "Aggiungi posto")).toBeVisible();
+  await expect(page.locator(".menu")).toBeVisible();
 
   await page.goForward();
-  await expect(button(page, "Aggiungi posto")).toBeVisible();
+  await expect(page.locator(".menu")).toBeVisible();
 });
 
 test("a saved place shows its new text even when the refresh fails", async ({ page }) => {
@@ -71,6 +72,7 @@ test("a saved place shows its new text even when the refresh fails", async ({ pa
 
 test("an unsaved visit note is not dropped without asking", async ({ page }) => {
   await openPlace(page, place.name);
+  await openVisits(page);
   await page.getByLabel("Nota della visita").fill("appunto");
   page.once("dialog", (dialog) => dialog.dismiss());
   await button(page, "Modifica").click();
@@ -89,10 +91,11 @@ test("a refresh that ends after logout does not show the places again", async ({
     await new Promise((done) => setTimeout(done, 1500));
     await route.fulfill({ response });
   });
+  await openVisits(page);
   const refreshed = page.waitForResponse("**/api/owner/places");
   await button(page, "Aggiungi visita").click();
   await button(page, "Tutti i posti").click();
-  await button(page, "Esci").click();
+  await manage(page, "Esci");
   await expect(page.getByLabel("Passphrase")).toBeVisible();
   await refreshed;
   await page.waitForTimeout(500);

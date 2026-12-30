@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import type { GuestPlace, OwnerPlace, PlaceInput } from "../shared/place";
+  import type { GuestPlace, OwnerPlace, PlaceInput, Verdict } from "../shared/place";
   import type { Coordinates } from "../shared/coordinates";
   import { matches, NO_FILTERS } from "../shared/filters";
   import type { Vote, Votes } from "../shared/taste";
@@ -15,13 +15,17 @@
   import { shareLink } from "./share";
   import FilterBar from "./components/FilterBar.svelte";
   import Login from "./components/Login.svelte";
+  import Manage from "./components/Manage.svelte";
   import Passport from "./components/Passport.svelte";
   import PlaceDetail from "./components/PlaceDetail.svelte";
   import PlaceForm from "./components/PlaceForm.svelte";
   import PlaceList from "./components/PlaceList.svelte";
+  import TabBar, { type Tab } from "./components/TabBar.svelte";
 
-  type View = { name: "list" | "detail" | "form" | "import"; id: string | null };
-  const LIST: View = { name: "list", id: null };
+  type Target = { name: Tab | "detail" | "form" | "import"; id: string | null };
+  /** The depth counts the steps back to the list. */
+  type View = Target & { depth: number };
+  const LIST: View = { name: "list", id: null, depth: 0 };
   const STALE_LIST = "Elenco non aggiornato. Controlla la connessione.";
 
   // The map is ten times larger than the rest: it downloads alongside and never delays the list.
@@ -56,6 +60,13 @@
     places.filter((place) => matches(place, filters, (id) => wishes.includes(id))),
   );
   const selected = $derived(places.find((place) => place.id === view.id) ?? null);
+  /** The open place stays on the map, also when a new verdict takes it out of the filters. */
+  const mapped = $derived(
+    selected && !visible.includes(selected) ? [...visible, selected] : visible,
+  );
+  const tab = $derived(
+    view.name === "detail" || view.name === "form" || view.name === "import" ? null : view.name,
+  );
 
   whenSessionExpires(() => {
     if (status === "ready") isSessionExpired = true;
@@ -85,7 +96,8 @@
 
   /*
    * Each view is a browser history entry, so the phone's Back button moves inside the app.
-   * The order is always list, detail, form; moving between places replaces the detail.
+   * The list is always first. A tab, a place, a new place or the import is one step away from it and
+   * replaces the previous one; the form that corrects a place is one step after the place.
    */
 
   /** Start from the place named by a guest's address, with the list one step behind it. */
@@ -114,7 +126,10 @@
     hasUnsavedEdits = false;
     const place = next.name === "form" ? places.find((item) => item.id === next.id) : null;
     draft = place ? { lat: place.lat, lng: place.lng } : null;
-    if (next.name === "list" && previousId) {
+    if (next.name !== "list" || !previousId) {
+      // On a wide screen the panel scrolls by itself and would keep the place of the last view.
+      void tick().then(() => document.getElementById("panel")?.scrollTo({ top: 0 }));
+    } else {
       void tick().then(() =>
         // The row is gone when its mark was just removed from the narrowed list.
         (
@@ -126,12 +141,26 @@
   }
 
   function navigate(
-    next: View,
+    { name, id }: Target,
     method: "pushState" | "replaceState" = "pushState",
     fragment = "", // Only a shared link names its place in the address.
   ) {
+    const depth = name === "list" ? 0 : method === "pushState" ? view.depth + 1 : view.depth;
+    const next = { name, id, depth };
     history[method](next, "", location.pathname + fragment);
     show(next);
+  }
+
+  /** Open something that is one step away from the list. */
+  const openBeside = (next: Target) =>
+    navigate(next, view.name === "list" ? "pushState" : "replaceState");
+
+  function openTab(name: Tab) {
+    if (view.name === name || !mayLeave()) return;
+    hasUnsavedEdits = false; // Already confirmed.
+    if (name === "list") history.go(-view.depth);
+    else openBeside({ name, id: null });
+    scrollTo({ top: 0 });
   }
 
   const mayLeave = () => !hasUnsavedEdits || confirm("Uscire senza salvare le modifiche?");
@@ -149,7 +178,7 @@
   function open(id: string) {
     if (view.name === "form") return; // The map is choosing a position.
     if (view.id === id || !mayLeave()) return;
-    navigate({ name: "detail", id }, view.name === "list" ? "pushState" : "replaceState");
+    openBeside({ name: "detail", id });
     document.getElementById("panel")?.scrollIntoView({ block: "nearest" });
   }
 
@@ -163,7 +192,8 @@
 
   function openForm(id: string | null) {
     if (!mayLeave()) return;
-    navigate({ name: "form", id });
+    if (id) navigate({ name: "form", id });
+    else openBeside({ name: "form", id });
     scrollTo({ top: 0 });
   }
 
@@ -191,11 +221,17 @@
     history.back();
   }
 
+  async function judged(id: string, verdict: Verdict) {
+    // Shown at once, as after a save: a later edit must not bring the old verdict back.
+    places = places.map((place) => (place.id === id ? { ...place, verdict } : place));
+    await load();
+  }
+
   async function deleted(id: string) {
     places = places.filter((place) => place.id !== id);
     if (view.id === id) {
       hasUnsavedEdits = false;
-      history.go(view.name === "form" ? -2 : -1);
+      history.go(-view.depth);
     }
     await load();
   }
@@ -275,7 +311,7 @@
   <svelte:boundary failed={noMap}>
     {#await mapComponent then { default: PlacesMap }}
       <PlacesMap
-        places={view.name === "form" ? [] : visible}
+        places={view.name === "form" ? [] : mapped}
         selectedId={view.id}
         {draft}
         picking={view.name === "form"}
@@ -290,17 +326,7 @@
     {/await}
   </svelte:boundary>
   <main id="panel">
-    <header>
-      <h1>Kemagnata</h1>
-      {#if isOwner && view.name === "list"}
-        <nav aria-label="Gestione">
-          <button class="primary" onclick={() => openForm(null)}>Aggiungi posto</button>
-          <button onclick={() => navigate({ name: "import", id: null })}>Importa da Google</button>
-          <button onclick={copyShareLink}>Copia link</button>
-          <button onclick={logOut}>Esci</button>
-        </nav>
-      {/if}
-    </header>
+    {#if tab}<h1>Kemagnata</h1>{/if}
     <p class="notice" role="status">{notice}</p>
 
     {#if view.name === "form"}
@@ -337,42 +363,48 @@
           onback={() => history.back()}
           onshare={() => sharePlace(selected)}
           onedit={() => openForm(selected.id)}
+          onjudged={judged}
           onchanged={load}
           onedited={(isDirty) => (hasUnsavedEdits = isDirty)}
           ondeleted={deleted}
         />
       {/key}
+    {:else if view.name === "passport"}
+      <Passport {places} bind:filters onchosen={() => openTab("list")} />
+    {:else if view.name === "taste" && !isOwner}
+      <TastePanel
+        {places}
+        {visible}
+        {votes}
+        bind:unknown={unknownPlaces}
+        onvote={vote}
+        onclear={clearVotes}
+        onselect={open}
+      />
+    {:else if view.name === "manage" && isOwner}
+      <Manage
+        onadd={() => openForm(null)}
+        onimport={() => openBeside({ name: "import", id: null })}
+        oncopylink={copyShareLink}
+        onlogout={logOut}
+      />
     {:else}
       <FilterBar {places} {isOwner} wishCount={wishes.length} bind:filters />
-      {#if places.length > 0}
-        <Passport {places} visibleCount={visible.length} bind:filters />
-      {/if}
-      {#if visible.length > 1}
-        <button class="surprise" onclick={surprise}>Sorprendimi</button>
-      {/if}
-      {#if !isOwner && places.length > 0}
-        <TastePanel
-          {places}
-          {visible}
-          {votes}
-          bind:unknown={unknownPlaces}
-          onvote={vote}
-          onclear={clearVotes}
-          onselect={open}
-        />
-      {/if}
       <PlaceList
         places={visible}
         total={places.length}
         {isOwner}
         {nearby}
+        photoUrl={api.photoUrl}
         {wishes}
         onlyWished={filters.wished}
         onwish={wish}
         onselect={open}
+        onsurprise={surprise}
       />
     {/if}
   </main>
+  <TabBar {isOwner} current={tab} onchoose={openTab} />
   {#if isSessionExpired}
     <dialog
       bind:this={loginDialog}

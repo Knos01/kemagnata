@@ -1,69 +1,77 @@
 <script lang="ts" module>
-  // Both outlive the list, which closes with every place.
-  let isOpen = $state(false);
-  const expanded = $state({ cuisine: false, city: false, country: false });
+  // Outlives the tab, which closes with every place.
+  const expanded = $state({ city: false, cuisine: false, country: false });
 </script>
 
 <script lang="ts">
-  import type { Filters } from "../../shared/filters";
+  import { NO_FILTERS, sameLabel, type Filters } from "../../shared/filters";
   import type { GuestPlace } from "../../shared/place";
+  import { focusHeading } from "../focus";
   import { foodFor } from "../food";
-  import { countPlaces, hasStamp, passport, summary, toggleStamp } from "../passport";
+  import { countPlaces, passport, summary, type StampKind } from "../passport";
 
   interface Props {
-    /** Every place this person receives, and how many of them pass the filters. */
+    /** Every place this person receives. */
     places: GuestPlace[];
-    visibleCount: number;
     filters: Filters;
+    /** An entry was chosen: the list now shows its places. */
+    onchosen: () => void;
   }
-  let { places, visibleCount, filters = $bindable() }: Props = $props();
+  let { places, filters = $bindable(), onchosen }: Props = $props();
 
-  const SHOWN = 5;
+  const SHOWN = 6;
   const KINDS = [
-    { kind: "cuisine", title: "Cucine" },
     { kind: "city", title: "Città" },
+    { kind: "cuisine", title: "Cucine" },
     { kind: "country", title: "Paesi" },
   ] as const;
   const more = (count: number) => (count === 1 ? "Un'altra voce" : `Altre ${count} voci`);
-
   const stamps = $derived(passport(places));
-  const isChosen = $derived(
-    KINDS.some(({ kind }) => stamps[kind].some(({ label }) => hasStamp(filters, kind, label))),
-  );
+
+  function choose(kind: StampKind, label: string) {
+    if (sameLabel(filters[kind], label)) {
+      filters[kind] = "";
+      return;
+    }
+    // The other filters go, so that the list holds as many places as promised here.
+    filters = { ...NO_FILTERS, [kind]: label };
+    onchosen();
+  }
 </script>
 
-<details class="passport" bind:open={isOpen}>
-  <summary><strong>Passaporto</strong> <span class="hint">{summary(places)}</span></summary>
+<section class="passport">
+  <h2 tabindex="-1" {@attach focusHeading}>Passaporto</h2>
+  <p>{summary(places)}</p>
   {#each KINDS as { kind, title } (kind)}
     {#if stamps[kind].length > 0}
       <div role="group" aria-labelledby={`passport-${kind}`}>
         <h3 id={`passport-${kind}`}>{title}</h3>
-        <div class="actions">
-          {#each stamps[kind].slice(0, expanded[kind] ? Infinity : SHOWN) as { label, count } (label)}
-            <button
-              class="passport-stamp"
-              aria-pressed={hasStamp(filters, kind, label)}
-              onclick={() => (filters = toggleStamp(places, filters, kind, label))}
-            >
+        {#each stamps[kind].slice(0, expanded[kind] ? Infinity : SHOWN) as { label, count } (label)}
+          <button
+            class="passport-entry"
+            aria-pressed={sameLabel(filters[kind], label)}
+            onclick={() => choose(kind, label)}
+          >
+            <span class="passport-label">
               {#if kind === "cuisine"}<span aria-hidden="true">{foodFor(label)}</span>{/if}
-              <span class="passport-label">{label}</span>
-              <small>{countPlaces(count)}</small>
-            </button>
-          {/each}
-          {#if stamps[kind].length > SHOWN}
-            <button
-              class="link"
-              aria-expanded={expanded[kind]}
-              onclick={() => (expanded[kind] = !expanded[kind])}
-            >
-              {expanded[kind] ? "Mostra meno" : more(stamps[kind].length - SHOWN)}
-            </button>
-          {/if}
-        </div>
+              {label}
+            </span>
+            <span class="passport-bar" aria-hidden="true">
+              <span style:width={`${(100 * count) / stamps[kind][0]!.count}%`}></span>
+            </span>
+            <small>{countPlaces(count)}</small>
+          </button>
+        {/each}
+        {#if stamps[kind].length > SHOWN}
+          <button
+            class="link"
+            aria-expanded={expanded[kind]}
+            onclick={() => (expanded[kind] = !expanded[kind])}
+          >
+            {expanded[kind] ? "Mostra meno" : more(stamps[kind].length - SHOWN)}
+          </button>
+        {/if}
       </div>
     {/if}
   {/each}
-  <p class="hint" role="status">
-    {#if isChosen}Vedi {countPlaces(visibleCount)} su {places.length}.{/if}
-  </p>
-</details>
+</section>

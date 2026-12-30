@@ -118,7 +118,7 @@ test("the globe shows dishes, hides the far side and can surprise", async ({ pag
   await expect(covered).toHaveCount(1, { timeout: 15_000 });
 
   await page.getByRole("button", { name: "Sorprendimi" }).click();
-  await expect(page.getByRole("link", { name: "Apri in Google Maps" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Portami qui" })).toBeVisible();
 });
 
 test("the streets of a place are asked for before the flight, not at its end", async ({ page }) => {

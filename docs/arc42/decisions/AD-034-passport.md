@@ -8,7 +8,8 @@
 - Related requirements / quality scenarios: FR-006, FR-007, FR-016
 - Related ODs / experiments / step: Step 1
 - Affected components: `web`
-- Supersedes / superseded by: none
+- Supersedes / superseded by: its place in the page changed by
+  [AD-037](AD-037-playful-modern-look.md); the counts stay valid
 
 ## Context and forces
 

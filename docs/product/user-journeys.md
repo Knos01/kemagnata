@@ -23,7 +23,7 @@ suggests fewer filters. If the map service fails, the list keeps working.
 
 Requirements: FR-003, FR-004, FR-005, FR-008, FR-009.
 
-1. The owner logs in and chooses "Aggiungi posto".
+1. The owner logs in, opens "Gestisci" and chooses "Aggiungi posto".
 2. A name and a position are enough. The position comes from a tap on the map, the phone, or a
    pasted Google Maps link.
 3. Without a verdict the place stays private as "Da giudicare".
@@ -37,13 +37,15 @@ A visit in the future is refused.
 Requirements: FR-003, FR-004, FR-008, FR-009.
 
 Every field, visit and photo can be changed or deleted. Deletion asks for confirmation and
-cannot be undone in the app. Changing the verdict hides a place from guests at once.
+cannot be undone in the app. Changing the verdict, also with one tap on
+the open place, shows or hides it for guests at once.
 
 ## J-005: The owner imports Google Maps reviews
 
 Requirements: FR-004, FR-010.
 
-1. The owner downloads the reviews from Google Takeout and chooses "Importa da Google".
+1. The owner downloads the reviews from Google Takeout and chooses "Importa da Google"
+   in "Gestisci".
 2. The page lists what is new and separates what may not be a restaurant or may already be there.
 3. The owner chooses the places and, if wanted, a verdict. Otherwise they stay "Da giudicare".
 

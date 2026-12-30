@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { GUEST_PATH, logIn } from "./helpers";
+import { GUEST_PATH, logIn, manage, openVisits } from "./helpers";
 
 test("a guest browses and filters recommended places only", async ({ page }) => {
   const problems: string[] = [];
@@ -14,9 +14,9 @@ test("a guest browses and filters recommended places only", async ({ page }) => 
   await expect(list.getByRole("listitem")).toHaveCount(3);
   await expect(page.locator(".plate")).toHaveCount(3);
   await expect(page.getByText("Bistrot Che Non C'è")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Aggiungi posto" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Gestisci" })).toHaveCount(0);
 
-  await page.getByText("Filtri").click();
+  await page.getByText("Altri filtri").click();
   await page.getByLabel("Opzioni vegane").check();
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await expect(page.locator(".plate")).toHaveCount(1);
@@ -40,7 +40,7 @@ test("the owner adds a place, a visit and a photo, then deletes it", async ({ pa
   const name = `Osteria di Prova ${info.project.name}`;
   page.on("dialog", (dialog) => dialog.accept());
   await logIn(page);
-  await page.getByRole("button", { name: "Aggiungi posto" }).click();
+  await manage(page, "Aggiungi posto");
   await page.getByLabel("Nome").fill(name);
   await page.getByLabel("Link di Google Maps o coordinate").fill("41.9, 12.5");
   await page.getByLabel("Link di Google Maps o coordinate").blur();
@@ -49,6 +49,7 @@ test("the owner adds a place, a visit and a photo, then deletes it", async ({ pa
   await page.getByRole("button", { name: "Salva posto" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
 
+  await openVisits(page);
   await page.getByRole("button", { name: "Aggiungi visita" }).click();
   await expect(page.getByRole("button", { name: "Correggi" })).toHaveCount(1);
   await page.getByLabel("Aggiungi foto", { exact: true }).setInputFiles("public/icon-192.png");
@@ -61,13 +62,14 @@ test("the owner adds a place, a visit and a photo, then deletes it", async ({ pa
   await expect(guest.getByText("Visitato di recente")).toBeVisible();
   await guest.close();
 
+  await page.getByRole("button", { name: "Solo per me" }).click();
   await page.getByRole("button", { name: "Elimina posto" }).click();
   await expect(page.locator(".menu").getByText(name)).toHaveCount(0);
 });
 
 test("the owner picks a position by clicking the map", async ({ page }) => {
   await logIn(page);
-  await page.getByRole("button", { name: "Aggiungi posto" }).click();
+  await manage(page, "Aggiungi posto");
   const { width, height } = page.viewportSize()!;
   // The middle of the map that the panel leaves free: beside the globe a tap does nothing.
   const [x, y] = width >= 800 ? [(470 + width - 50) / 2, height / 2] : [width / 2, height * 0.3];

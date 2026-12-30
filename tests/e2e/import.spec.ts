@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { collection, review, zip } from "../google-export";
-import { create, logIn, remove } from "./helpers";
+import { create, logIn, manage, remove } from "./helpers";
 
 const choose = (page: Page, buffer: Buffer, name = "takeout.zip") =>
   page.getByLabel("File di Google").setInputFiles({ name, mimeType: "application/zip", buffer });
@@ -23,7 +23,7 @@ test("the owner imports chosen reviews once, without duplicates", async ({ page 
   });
 
   await page.reload(); // The list now holds the place written by hand.
-  await page.getByRole("button", { name: "Importa da Google" }).click();
+  await manage(page, "Importa da Google");
   await choose(page, Buffer.from("ciao"), "altro.json");
   await expect(page.getByRole("alert")).toContainText("non ci sono recensioni");
   await choose(page, file);
@@ -42,12 +42,12 @@ test("the owner imports chosen reviews once, without duplicates", async ({ page 
   );
   await expect(row.filter({ hasText: `Trattoria Due ${suffix}` })).toContainText("Da giudicare");
 
-  await page.getByRole("button", { name: "Importa da Google" }).click();
+  await manage(page, "Importa da Google");
   await choose(page, file);
   await expect(page.getByText("Già importati: 2.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Aggiungi 0 posti" })).toBeDisabled();
   await page.getByRole("button", { name: "Tutti i posti" }).click();
-  await expect(page.getByRole("button", { name: "Aggiungi posto" })).toBeVisible();
+  await expect(page.locator(".menu")).toBeVisible();
 
   const imported = await page.evaluate(async (ending) => {
     const places = (await (await fetch("/api/owner/places")).json()) as {
@@ -63,7 +63,7 @@ test("the owner imports chosen reviews once, without duplicates", async ({ page 
 test("a failed import keeps the choices and can be repeated", async ({ page }, info) => {
   await logIn(page);
   await page.route("**/api/owner/import", (route) => route.abort(), { times: 1 });
-  await page.getByRole("button", { name: "Importa da Google" }).click();
+  await manage(page, "Importa da Google");
   const name = `Trattoria Riprova ${info.project.name}`;
   await choose(page, Buffer.from(collection(review(name))), "reviews.json");
   await page.getByRole("button", { name: "Aggiungi 1 posto" }).click();

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { matches, NO_FILTERS } from "../../src/shared/filters";
 import type { GuestPlace } from "../../src/shared/place";
-import { hasStamp, passport, summary, toggleStamp } from "../../src/web/passport";
+import { passport, summary } from "../../src/web/passport";
 
 let nextId = 0;
 const place = (cuisine: string, city: string, country: string): GuestPlace => ({
@@ -56,30 +56,12 @@ test.each([
   expect(summary(some)).toBe(text);
 });
 
-test("a stamp narrows to exactly the places it counts, whatever their spelling", () => {
+test("a stamp counts exactly the places its filter keeps, whatever their spelling", () => {
   const stamps = passport(places);
   for (const kind of ["cuisine", "city", "country"] as const) {
     for (const { label, count } of stamps[kind]) {
-      const filters = toggleStamp(places, NO_FILTERS, kind, label);
+      const filters = { ...NO_FILTERS, [kind]: label };
       expect(places.filter((item) => matches(item, filters))).toHaveLength(count);
-      expect(hasStamp(filters, kind, label)).toBe(true);
-      expect(toggleStamp(places, filters, kind, label)).toEqual(NO_FILTERS);
     }
   }
-  expect(hasStamp(NO_FILTERS, "city", "Kyoto")).toBe(false);
-});
-
-test("a city and a country stay together only when a place has both", () => {
-  const italy = toggleStamp(places, { ...NO_FILTERS, text: "x" }, "country", "Italia");
-  const inItaly = toggleStamp(places, italy, "city", "Forlì");
-  expect(inItaly).toEqual({ ...NO_FILTERS, text: "x", country: "Italia", city: "Forlì" });
-  expect(toggleStamp(places, inItaly, "city", "Forlì")).toEqual(italy);
-  expect(toggleStamp(places, inItaly, "city", "Kyoto")).toMatchObject({
-    country: "",
-    city: "Kyoto",
-  });
-  expect(toggleStamp(places, inItaly, "country", "Giappone")).toMatchObject({
-    country: "Giappone",
-    city: "",
-  });
 });

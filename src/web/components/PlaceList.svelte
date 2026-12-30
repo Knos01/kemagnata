@@ -2,8 +2,10 @@
   import { onDestroy, tick } from "svelte";
   import { formatDistance, nearestFirst } from "../../shared/distance";
   import type { GuestPlace, OwnerPlace } from "../../shared/place";
+  import { foodFor } from "../food";
   import { cityAndCountry, price, VERDICT_LABELS } from "../labels";
   import type { Nearby } from "../nearby.svelte";
+  import { countPlaces } from "../passport";
   import WishButton from "./WishButton.svelte";
 
   interface Props {
@@ -11,13 +13,26 @@
     total: number;
     isOwner: boolean;
     nearby: Nearby;
+    photoUrl: (id: string) => string;
     /** Marked places, whether the list shows only those, and how to change a mark. */
     wishes: string[];
     onlyWished: boolean;
     onwish: (id: string) => void;
     onselect: (id: string) => void;
+    onsurprise: () => void;
   }
-  let { places, total, isOwner, nearby, wishes, onlyWished, onwish, onselect }: Props = $props();
+  let {
+    places,
+    total,
+    isOwner,
+    nearby,
+    photoUrl,
+    wishes,
+    onlyWished,
+    onwish,
+    onselect,
+    onsurprise,
+  }: Props = $props();
 
   const NOTHING_TO_SORT = "Nessun posto da ordinare. Prova con meno filtri.";
   let menu = $state<HTMLUListElement>();
@@ -53,10 +68,12 @@
 </script>
 
 {#if total > 0}
-  <div class="nearby">
+  <div class="list-tools">
+    <strong>{countPlaces(places.length)}</strong>
+    {#if places.length > 1}<button class="surprise" onclick={onsurprise}>Sorprendimi</button>{/if}
     <button aria-pressed={isNearby} onclick={toggleNearby}>Vicino a me</button>
-    <p class="hint" role="status">{message}</p>
   </div>
+  <p class="hint" role="status">{message}</p>
 {/if}
 
 {#if places.length > 0}
@@ -64,10 +81,16 @@
     {#each rows as { place, meters }, index (place.id)}
       <li>
         <button data-place={place.id} onclick={() => onselect(place.id)}>
-          <span class="dish">
+          <span class="picture" aria-hidden="true">
+            {#if place.photos[0]}
+              <img src={photoUrl(place.photos[0].id)} alt="" loading="lazy" />
+            {:else}
+              {foodFor(place.cuisine)}
+            {/if}
+          </span>
+          <span class="card-title">
             <span class="name" id={`name-${place.id}`}>{place.name}</span>
             {#if place.priceLevel}
-              <span class="leader" aria-hidden="true"></span>
               <span class="price" aria-label={`Prezzo ${place.priceLevel} su 4`}>
                 {price(place.priceLevel)}
               </span>
@@ -77,6 +100,7 @@
             <span>{details(place)}</span>
             {#if meters !== null}<span class="distance">{formatDistance(meters)}</span>{/if}
           </span>
+          {#if place.review}<span class="excerpt">{place.review}</span>{/if}
           {#if "verdict" in place && place.verdict !== "recommended"}
             <span class="stamp">{VERDICT_LABELS[place.verdict]}</span>
           {/if}

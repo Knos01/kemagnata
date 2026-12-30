@@ -21,22 +21,26 @@ test("a guest compares tastes and gets a suggestion, and the votes never leave",
     if (new URL(request.url()).origin === new URL(page.url()).origin) sent.push(request.url());
   });
   const panel = page.locator(".taste");
+  const taste = () => page.getByRole("button", { name: "Gusti" }).click();
+  await taste();
   await panel.getByRole("button", { name: "Non lo conosco" }).click(); // Due: alphabetical order.
   await panel.getByRole("button", { name: "Mi è piaciuto", exact: true }).click();
   await panel.getByRole("button", { name: "Non mi è piaciuto" }).click();
   await expect(panel.getByText("in un altro posto")).toBeVisible();
 
+  await page.getByRole("button", { name: "Posti", exact: true }).click();
   await openPlace(page, names[0]!);
   const liked = page.getByRole("button", { name: "Mi è piaciuto", exact: true });
   await liked.click();
   await expect(liked).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Tutti i posti" }).click();
+  await taste();
   await expect(panel.getByText("Andiamo d'accordo su 2 posti su 3.")).toBeVisible();
   await expect(panel.getByRole("button", { name: names[1]! })).toBeVisible();
   await expect(panel.getByText(`cucina ${shared.cuisine}`)).toBeVisible();
   expect(sent).toEqual([]);
 
   await page.reload();
+  await taste();
   await expect(panel.getByText("Andiamo d'accordo su 2 posti su 3.")).toBeVisible();
   await panel.getByRole("button", { name: "Cancella le mie risposte" }).click();
   await expect(panel.getByText("in 3 posti")).toBeVisible();
@@ -51,10 +55,12 @@ test("unknown places are not asked again, the focus is kept and another tab stay
   await page.goto(GUEST_PATH);
   await page.getByPlaceholder("Cerca nome, piatto, città").fill("Ramen Inventato");
   const panel = page.locator(".taste");
+  await page.getByRole("button", { name: "Gusti" }).click();
   await panel.getByRole("button", { name: "Non lo conosco" }).click();
   await expect(panel.getByRole("heading", { name: "Abbiamo gli stessi gusti?" })).toBeFocused();
+  await page.getByRole("button", { name: "Posti", exact: true }).click();
   await openPlace(page, "Ramen Inventato");
-  await page.getByRole("button", { name: "Tutti i posti" }).click();
+  await page.getByRole("button", { name: "Gusti" }).click();
   await expect(panel).toBeVisible();
   await expect(panel.getByRole("button", { name: "Non lo conosco" })).toHaveCount(0);
 

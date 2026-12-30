@@ -1,5 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { create, GUEST_PATH, logIn, openPlace, photoCount, submitPassphrase } from "./helpers";
+import {
+  create,
+  GUEST_PATH,
+  logIn,
+  manage,
+  openPlace,
+  openVisits,
+  photoCount,
+  submitPassphrase,
+} from "./helpers";
 
 const PHOTO = "public/icon-192.png";
 let first = { id: "", name: "" };
@@ -27,6 +36,7 @@ test("photos stay with the place where the upload started", async ({ page }) => 
     await route.continue();
   });
   await openPlace(page, first.name);
+  await openVisits(page);
   await page.getByLabel("Aggiungi foto", { exact: true }).setInputFiles([PHOTO, PHOTO, PHOTO]);
   await markerOf(page, second.name).dispatchEvent("click");
   await expect(heading(page, second.name)).toBeVisible();
@@ -39,10 +49,12 @@ test("a visit being corrected does not follow the owner to another place", async
   await create(page, `/api/owner/places/${first.id}/visits`, { visitedOn: "2024-01-01" });
   await page.reload();
   await openPlace(page, first.name);
+  await openVisits(page);
   await page.getByRole("button", { name: "Correggi" }).click();
   await expect(page.getByLabel("Data della visita")).toBeFocused();
   await markerOf(page, second.name).dispatchEvent("click");
   await expect(heading(page, second.name)).toBeVisible();
+  await openVisits(page);
   await expect(page.getByRole("button", { name: "Aggiungi visita" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Salva visita" })).toHaveCount(0);
 });
@@ -54,7 +66,7 @@ test("a late phone position does not move another place", async ({ page }) => {
       setTimeout(() => success({ coords } as GeolocationPosition), 1500);
     };
   });
-  await page.getByRole("button", { name: "Aggiungi posto" }).click();
+  await manage(page, "Aggiungi posto");
   await page.getByRole("button", { name: "Usa dove sono ora" }).click();
   await page.getByRole("button", { name: "Annulla" }).click();
   await openPlace(page, first.name);
@@ -69,7 +81,7 @@ test("a double tap saves only once", async ({ page }) => {
     if (route.request().method() === "GET") await new Promise((done) => setTimeout(done, 700));
     await route.continue();
   });
-  await page.getByRole("button", { name: "Aggiungi posto" }).click();
+  await manage(page, "Aggiungi posto");
   await page.getByLabel("Nome").fill(name);
   await page.getByLabel("Link di Google Maps o coordinate").fill("-31, -61");
   await page.getByLabel("Link di Google Maps o coordinate").blur();
@@ -79,6 +91,7 @@ test("a double tap saves only once", async ({ page }) => {
   if (await save.isEnabled()) await save.click();
   await expect(heading(page, name)).toBeVisible();
 
+  await openVisits(page);
   await page.getByRole("button", { name: "Aggiungi visita" }).dblclick();
   await expect(page.getByRole("button", { name: "Correggi" }).first()).toBeVisible();
   await page.waitForTimeout(1000);
@@ -89,6 +102,7 @@ test("a double tap saves only once", async ({ page }) => {
 
 test("a failed refresh keeps the page and what was typed", async ({ page }) => {
   await openPlace(page, first.name);
+  await openVisits(page);
   await page.getByLabel("Nota della visita").fill("da non perdere");
   await page.route("**/api/**", (route) => route.abort());
   await page.getByLabel("Aggiungi foto", { exact: true }).setInputFiles(PHOTO);

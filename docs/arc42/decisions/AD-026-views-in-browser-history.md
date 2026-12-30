@@ -9,7 +9,8 @@
 - Related ODs / experiments / step: Step 1
 - Affected components: `web`
 - Supersedes / superseded by: partly superseded by [AD-035](AD-035-link-to-one-place.md), which
-  adds an address for a shared place; the rest stays valid
+  adds an address for a shared place, and extended with tabs by
+  [AD-037](AD-037-playful-modern-look.md); the rest stays valid
 
 ## Context and forces
 

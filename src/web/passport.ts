@@ -1,4 +1,4 @@
-import { NO_FILTERS, sameLabel, type Filters } from "../shared/filters";
+import { sameLabel } from "../shared/filters";
 import type { GuestPlace } from "../shared/place";
 
 export type StampKind = "cuisine" | "city" | "country";
@@ -40,26 +40,4 @@ export function summary(places: GuestPlace[]): string {
   ]
     .filter(Boolean)
     .join(", ");
-}
-
-export const hasStamp = (filters: Filters, kind: StampKind, label: string) =>
-  sameLabel(filters[kind], label);
-
-/** Choose a stamp, or clear it when it is already chosen. */
-export function toggleStamp(
-  places: GuestPlace[],
-  filters: Filters,
-  kind: StampKind,
-  label: string,
-): Filters {
-  const next = { ...filters, [kind]: hasStamp(filters, kind, label) ? NO_FILTERS[kind] : label };
-  // A city left over from another country would only give an empty list.
-  const areTogether = places.some(
-    (place) =>
-      (!next.city || sameLabel(place.city, next.city)) &&
-      (!next.country || sameLabel(place.country, next.country)),
-  );
-  if (!areTogether && kind === "city") next.country = "";
-  if (!areTogether && kind === "country") next.city = "";
-  return next;
 }

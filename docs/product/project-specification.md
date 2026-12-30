@@ -43,6 +43,7 @@ All rows come from the owner's answers of 2026-12-29 unless noted.
 | FR-015 | Guests can mark places to try and see only those on list and map. | chosen by the agent on 2026-12-30 under the owner's delegation | The marks survive a reload, never leave the browser, and the owner does not see them. |
 | FR-016 | A passport counts places, cities and countries and shows the most frequent cuisines; each entry narrows map and list. | chosen by the agent on 2026-12-30 under the owner's delegation | Counts cover only the places that person receives; tapping an entry again clears it. |
 | FR-017 | A link opens the map on one recommended place. | chosen by the agent on 2026-12-30 under the owner's delegation | The owner's link is the guest link; hidden, deleted and unknown places give the same message. |
+| FR-018 | The site looks playful but modern, and shows one thing at a time. | confirmed on 2026-12-30 | List, passport, tastes and management are separate tabs, always in reach. |
 
 ## Domain rules and authority
 

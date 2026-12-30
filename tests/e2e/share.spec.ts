@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { create, GUEST_PATH, logIn, openPlace, remove, submitPassphrase } from "./helpers";
+import {
+  create,
+  GUEST_PATH,
+  logIn,
+  openPlace,
+  openVisits,
+  remove,
+  submitPassphrase,
+} from "./helpers";
 
 const NOT_FOUND = "Il posto di questo link non è nell'elenco.";
 const heading = (page: Page, name: string) => page.getByRole("heading", { name });
@@ -122,6 +130,7 @@ test("the owner shares the guest link, for recommended places only", async ({ pa
   await page.getByRole("button", { name: "Tutti i posti" }).click();
 
   await openPlace(page, "Trattoria Immaginaria");
+  await openVisits(page);
   await page.getByLabel("Nota della visita").fill("appunto");
   await share(page).click();
   const url = new URL(linkTo("demo-1"), page.url()).href;
