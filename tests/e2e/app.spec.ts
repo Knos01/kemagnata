@@ -68,8 +68,12 @@ test("the owner adds a place, a visit and a photo, then deletes it", async ({ pa
 test("the owner picks a position by clicking the map", async ({ page }) => {
   await logIn(page);
   await page.getByRole("button", { name: "Aggiungi posto" }).click();
-  const size = page.viewportSize()!;
-  await page.mouse.click(size.width - 100, size.height * 0.4);
-  await expect(page.getByText(/Segnata: /)).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  // The middle of the map that the panel leaves free: beside the globe a tap does nothing.
+  const [x, y] = width >= 800 ? [(470 + width - 50) / 2, height / 2] : [width / 2, height * 0.3];
+  await expect(async () => {
+    await page.mouse.click(x!, y!); // The globe may still be moving.
+    await expect(page.getByText(/Segnata: /)).toBeVisible({ timeout: 500 });
+  }).toPass();
   await expect(page.locator(".plate.draft")).toBeVisible();
 });

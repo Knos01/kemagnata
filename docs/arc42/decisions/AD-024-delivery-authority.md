@@ -8,7 +8,8 @@
 - Related requirements / quality scenarios: C-003
 - Related ODs / experiments / step: Step 1
 - Affected components: none
-- Supersedes / superseded by: none
+- Supersedes / superseded by: merges, deployments, cloud resources and secrets superseded by
+  [AD-030](AD-030-agent-merges-and-deploys-on-request.md)
 
 ## Context and forces
 

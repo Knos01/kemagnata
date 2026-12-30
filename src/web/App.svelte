@@ -33,10 +33,12 @@
   let view = $state.raw<View>(LIST);
   let draft = $state.raw<Coordinates | null>(null);
   let votes = $state.raw<Votes>(isOwner ? {} : readVotes());
+  let unknownPlaces = $state<string[]>([]); // Outlives the list, which closes with every place.
   let hasUnsavedEdits = false;
   let notice = $state("");
   let nextNotice = ""; // For the view that opens next.
   let latestLoad = 0;
+  let lastSurprise = "";
 
   const visible = $derived(places.filter((place) => matches(place, filters)));
   const selected = $derived(places.find((place) => place.id === view.id) ?? null);
@@ -109,6 +111,14 @@
     document.getElementById("panel")?.scrollIntoView({ block: "nearest" });
   }
 
+  function surprise() {
+    const others = visible.filter((place) => place.id !== lastSurprise);
+    const place = others[Math.floor(Math.random() * others.length)];
+    if (!place) return;
+    lastSurprise = place.id;
+    open(place.id);
+  }
+
   function openForm(id: string | null) {
     if (!mayLeave()) return;
     navigate({ name: "form", id });
@@ -146,6 +156,11 @@
     writeVotes(votes);
   }
 
+  /** Another tab voted. */
+  function onstorage() {
+    if (!isOwner) votes = readVotes();
+  }
+
   function clearVotes() {
     votes = {};
     writeVotes(votes);
@@ -176,7 +191,7 @@
   void load();
 </script>
 
-<svelte:window {onpopstate} />
+<svelte:window {onpopstate} {onstorage} />
 
 {#if status === "login"}
   <main><Login onsuccess={load} /></main>
@@ -239,8 +254,19 @@
       {/key}
     {:else}
       <FilterBar {places} {isOwner} bind:filters />
+      {#if visible.length > 1}
+        <button class="surprise" onclick={surprise}>Sorprendimi</button>
+      {/if}
       {#if !isOwner && places.length > 0}
-        <TastePanel {places} {visible} {votes} onvote={vote} onclear={clearVotes} onselect={open} />
+        <TastePanel
+          {places}
+          {visible}
+          {votes}
+          bind:unknown={unknownPlaces}
+          onvote={vote}
+          onclear={clearVotes}
+          onselect={open}
+        />
       {/if}
       <PlaceList places={visible} total={places.length} {isOwner} onselect={open} />
     {/if}

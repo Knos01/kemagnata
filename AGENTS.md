@@ -36,8 +36,9 @@ For an existing project, also follow [the adoption guide](docs/guides/adoption.m
   photos, exports, secrets, the secret link or the deployed address. Use invented
   examples. Commit with the GitHub noreply address
   ([AD-022](docs/arc42/decisions/AD-022-public-repository-hygiene.md)).
-- **Owner-only actions.** Merging, deploying, cloud resources, production secrets
-  and purchases ([AD-024](docs/arc42/decisions/AD-024-delivery-authority.md)).
+- **Merging and deploying.** Only when the owner asks for that change, after checks
+  and a separate review. Purchases stay with the owner
+  ([AD-030](docs/arc42/decisions/AD-030-agent-merges-and-deploys-on-request.md)).
 - **Zero cost.** Do not add a paid service without an owner decision (C-001 in the
   [specification](docs/product/project-specification.md#constraints-and-confirmed-decisions)).
 

@@ -37,7 +37,8 @@ documents, operational impact, unresolved risks, and owner decisions. Report
 exact counts when a test runner provides them; do not invent counts for checks
 that only return a status.
 
-The owner merges by default. Prefer squash merge for a concise main history.
+The owner merges, or asks the agent to
+([AD-030](docs/arc42/decisions/AD-030-agent-merges-and-deploys-on-request.md)). Prefer squash merge for a concise main history.
 A project can select a different merge policy during bootstrap and record why.
 No merge setting or protection is installed by copying this repository.
 
