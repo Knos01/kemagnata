@@ -170,6 +170,7 @@ nav {
 }
 .no-map {
   padding: 1.5rem;
+  color: var(--white);
 }
 .map.picking canvas {
   cursor: crosshair;
@@ -228,9 +229,17 @@ nav {
   }
 }
 
-/* The world floats in the sky. */
+/* The world floats among the stars. Tiles of different sizes keep their pattern from showing. */
 .map {
-  background: linear-gradient(#b0a3f7, var(--mist) 75%);
+  background:
+    radial-gradient(2px 2px at 20% 30%, #fff 45%, transparent) 0 0 / 230px 210px,
+    radial-gradient(1.5px 1.5px at 70% 75%, #fff 45%, transparent) 0 0 / 230px 210px,
+    radial-gradient(1.5px 1.5px at 40% 80%, #fff 45%, transparent) 0 0 / 310px 270px,
+    radial-gradient(2.5px 2.5px at 75% 20%, #fff 45%, transparent) 0 0 / 390px 350px,
+    radial-gradient(3px 3px at 85% 65%, var(--lime) 45%, transparent) 0 0 / 610px 530px,
+    radial-gradient(2.5px 2.5px at 30% 45%, #b7a6ff 45%, transparent) 0 0 / 470px 410px,
+    radial-gradient(1.5px 1.5px at 10% 70%, #fff 45%, transparent) 0 0 / 170px 190px,
+    var(--ink);
 }
 
 /* Markers: trattoria plates standing on a stick. */

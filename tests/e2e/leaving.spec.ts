@@ -108,6 +108,7 @@ test("the list works on a device that cannot draw the map", async ({ page }) => 
   });
   await page.goto(GUEST_PATH);
   await expect(page.getByText("La mappa non si è caricata")).toBeVisible();
+  await expect(page.locator(".no-map")).toHaveCSS("color", "rgb(255, 255, 255)"); // On the night.
   await openPlace(page, "Trattoria Immaginaria");
   await expect(heading(page, "Trattoria Immaginaria")).toBeVisible();
 });

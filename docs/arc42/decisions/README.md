@@ -46,6 +46,7 @@ unused identifier, and add it below. Preserve identifiers across supersession.
 | [AD-035](AD-035-link-to-one-place.md) | A link to one place, named after the "#" | `web` | accepted (agent) | not applicable | implemented |
 | [AD-036](AD-036-import-google-reviews.md) | Reviews imported from a Google Takeout file, read in the browser | `web`, `worker`, `database`, `shared` | accepted (agent) | not applicable | implemented |
 | [AD-037](AD-037-playful-modern-look.md) | Playful and modern: grape, lime, tabs, dishes and cards | `web` | accepted (owner) | not applicable | implemented |
+| [AD-038](AD-038-google-maps-by-name.md) | Open Google Maps on the place, not on its coordinates | `web` | accepted (owner) | not applicable | implemented |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`
