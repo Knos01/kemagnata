@@ -41,3 +41,24 @@ test("a guest compares tastes and gets a suggestion, and the votes never leave",
   await expect(panel.getByText("in 3 posti")).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
+
+test("unknown places are not asked again, the focus is kept and another tab stays in step", async ({
+  page,
+  context,
+}) => {
+  await page.goto(GUEST_PATH);
+  await page.getByPlaceholder("Cerca nome, piatto, città").fill("Ramen Inventato");
+  const panel = page.locator(".taste");
+  await panel.getByRole("button", { name: "Non lo conosco" }).click();
+  await expect(panel.getByRole("heading", { name: "Abbiamo gli stessi gusti?" })).toBeFocused();
+  await openPlace(page, "Ramen Inventato");
+  await page.getByRole("button", { name: "Tutti i posti" }).click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Non lo conosco" })).toHaveCount(0);
+
+  const other = await context.newPage();
+  await other.goto(GUEST_PATH);
+  await openPlace(other, "Tasca de Fantasia");
+  await other.getByRole("button", { name: "Mi è piaciuto", exact: true }).click();
+  await expect(panel.getByText("in 2 posti")).toBeVisible();
+});

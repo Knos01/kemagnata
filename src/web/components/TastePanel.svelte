@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import type { GuestPlace } from "../../shared/place";
   import { affinity, suggest, VOTES_FOR_AFFINITY, type Vote, type Votes } from "../../shared/taste";
   import { cityAndCountry } from "../labels";
@@ -9,28 +10,39 @@
     places: GuestPlace[];
     visible: GuestPlace[];
     votes: Votes;
+    /** Places the guest does not know, not to be asked again. */
+    unknown: string[];
     onvote: (id: string, vote: Vote | null) => void;
     onclear: () => void;
     onselect: (id: string) => void;
   }
-  let { places, visible, votes, onvote, onclear, onselect }: Props = $props();
+  let {
+    places,
+    visible,
+    votes,
+    unknown = $bindable(),
+    onvote,
+    onclear,
+    onselect,
+  }: Props = $props();
 
   const SHOWN = 3;
-  let skipped = $state<string[]>([]);
+  let title = $state<HTMLHeadingElement>();
   let question = $state<HTMLParagraphElement>();
 
   const match = $derived(affinity(places, votes));
   const missing = $derived(VOTES_FOR_AFFINITY - match.total);
   const suggestions = $derived(suggest(visible, places, votes).slice(0, SHOWN));
-  const next = $derived(visible.find((place) => !votes[place.id] && !skipped.includes(place.id)));
+  const next = $derived(visible.find((place) => !votes[place.id] && !unknown.includes(place.id)));
 
-  function answered() {
-    question?.focus(); // The buttons now belong to another place.
+  async function answered() {
+    await tick();
+    (question ?? title)?.focus(); // The buttons now belong to another place, or are gone.
   }
 </script>
 
 <section class="taste">
-  <h2>Abbiamo gli stessi gusti?</h2>
+  <h2 tabindex="-1" bind:this={title}>Abbiamo gli stessi gusti?</h2>
   <p role="status">
     {#if missing <= 0}
       <strong>Andiamo d'accordo su {match.agreed} posti su {match.total}.</strong>
@@ -56,7 +68,7 @@
       />
       <button
         onclick={() => {
-          skipped.push(next.id);
+          unknown = [...unknown, next.id];
           answered();
         }}
       >

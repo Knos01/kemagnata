@@ -289,7 +289,8 @@ nav {
   outline-offset: 2px;
 }
 .maplibregl-marker-covered {
-  pointer-events: none; /* On the far side of the globe. */
+  visibility: hidden; /* On the far side of the globe: neither tapped nor focused. */
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -300,7 +301,7 @@ nav {
     animation: hop 0.6s 1.9s;
   }
 }
-.map.arriving .plate {
+.map.arriving .plate:not(.draft) {
   visibility: hidden;
 }
 @keyframes serve {

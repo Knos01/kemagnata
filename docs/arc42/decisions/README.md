@@ -38,6 +38,7 @@ unused identifier, and add it below. Preserve identifiers across supersession.
 | [AD-027](AD-027-votes-stay-in-the-browser.md) | Guest votes stay in the guest's browser | `web` | accepted (owner) | not applicable | implemented |
 | [AD-028](AD-028-explainable-taste-score.md) | Suggestions come from a small score that explains itself | `web` | accepted (agent) | not applicable | implemented |
 | [AD-029](AD-029-toy-world-in-3d.md) | A toy world in 3D, drawn with the same map library | `web` | accepted (owner and agent) | not applicable | implemented |
+| [AD-030](AD-030-agent-merges-and-deploys-on-request.md) | The agent merges and deploys when the owner asks | none | accepted (owner) | not applicable | implemented |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`

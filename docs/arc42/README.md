@@ -119,7 +119,7 @@ See the [ADR index](decisions/README.md).
 - OpenFreeMap has no service guarantee ([AD-012](decisions/AD-012-maplibre-and-openfreemap.md)).
 - Google's export does not document a link between photos and places (OD-006 in the
   [register](../open-decisions.md)).
-- No automatic backup exists (OD-005).
+- No automatic backup exists: the owner exports the data by hand once a month (OD-005).
 - Anyone can use up the free daily requests and make the site unavailable until the next day.
   This exposes no data and, on the free plan, costs nothing.
 - With about 2,000 places, the list may approach the 10 ms CPU limit (estimate from the review).

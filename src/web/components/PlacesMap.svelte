@@ -37,7 +37,9 @@
   let container: HTMLDivElement;
   let map = $state.raw<MapLibreMap | null>(null);
   let isArriving = $state(true);
-  /** Where the reader was before opening a place. */
+  let wasOnList = true;
+  let hasOverview = false;
+  /** Where the reader was before leaving the list; null when the camera was still travelling. */
   let cameraBefore: Camera | null = null;
 
   /** Keep places inside the part of the map that the panel does not cover. */
@@ -50,6 +52,7 @@
 
   const FAR_APART_DEGREES = 30;
   const TILE_SIZE = 512;
+  const TAP_TOLERANCE_PIXELS = 5;
 
   /** Every place in view: the globe when they are far apart, a tilted city when they are close. */
   function overview(target: MapLibreMap): Camera {
@@ -61,7 +64,11 @@
       bounds.getNorth() - bounds.getSouth() > FAR_APART_DEGREES;
     const camera = isFarApart
       ? wholeGlobe()
-      : target.cameraForBounds(bounds, { padding: padding(), maxZoom: 15 });
+      : target.cameraForBounds(bounds, {
+          padding: padding(),
+          absolutePadding: true, // Otherwise it adds to the padding the map already has.
+          maxZoom: 15,
+        });
     return { ...camera, bearing: 0, pitch: (camera?.zoom ?? 0) > 9 ? 50 : 0 };
   }
 
@@ -76,6 +83,11 @@
     // At the same zoom MapLibre draws a larger globe away from the equator.
     const circumference = size * Math.PI * Math.cos((lat * Math.PI) / 180);
     return { center: [lng, lat], zoom: Math.log2(circumference / TILE_SIZE), padding: free };
+  }
+
+  function showOverview(target: MapLibreMap, duration: number) {
+    hasOverview = true;
+    travel(target, overview(target), duration);
   }
 
   function travel(target: MapLibreMap, camera: Camera, duration: number) {
@@ -97,14 +109,23 @@
     instance.on("click", (event) => {
       // Beyond the date line the map repeats itself with longitudes over 180.
       const { lat, lng } = event.lngLat.wrap();
-      if (picking) onpick({ lat, lng });
+      // Beside the globe MapLibre answers with the nearest point of its edge.
+      const isOnWorld = instance.project(event.lngLat).dist(event.point) < TAP_TOLERANCE_PIXELS;
+      if (picking && isOnWorld) onpick({ lat, lng });
     });
-    instance.once("load", () => {
+    const arrive = () => {
+      if (!isArriving) return;
       isArriving = false;
-      if (!selectedId && !picking) travel(instance, overview(instance), 2500);
-    });
+      if (wasOnList && !hasOverview) showOverview(instance, 2500);
+    };
+    instance.once("load", arrive);
+    // "load" waits for every tile: the places must not depend on a slow tile server.
+    const patience = setTimeout(arrive, 2000);
     map = instance;
-    return () => instance.remove();
+    return () => {
+      clearTimeout(patience);
+      instance.remove();
+    };
   });
 
   $effect(() => {
@@ -141,7 +162,13 @@
     if (!map) return;
     const target = map;
     const selected = untrack(() => places).find((place) => place.id === selectedId);
-    if (draft || picking) {
+    const isOnList = !selected && !draft && !picking;
+    if (wasOnList && !isOnList) {
+      cameraBefore = hasOverview && !target.isMoving() ? currentCamera(target) : null;
+    }
+    if (picking && !draft && !hasOverview) {
+      target.jumpTo({ ...wholeGlobe(), pitch: 0, bearing: 0 }); // A tap would stop a flight.
+    } else if (draft || picking) {
       // Seen from above, a tap lands exactly where it looks.
       const zoom = Math.max(target.getZoom(), draft ? 3 : 0);
       const center = draft ? ([draft.lng, draft.lat] as [number, number]) : target.getCenter();
@@ -154,21 +181,19 @@
         animate: !reducedMotion.matches,
       });
     } else if (selected) {
-      cameraBefore ??= target.isMoving() ? null : currentCamera(target);
       const camera = {
         center: [selected.lng, selected.lat] as [number, number],
         zoom: 16,
         pitch: 60,
       };
       travel(target, { ...camera, bearing: -25, padding: padding() }, 2200);
-    } else if (hadSelection) {
-      travel(target, cameraBefore ?? untrack(() => overview(target)), 1600);
-      cameraBefore = null;
+    } else if (!wasOnList) {
+      if (cameraBefore) travel(target, cameraBefore, 1600);
+      else untrack(() => showOverview(target, 1600));
     }
-    hadSelection = Boolean(selected);
+    wasOnList = isOnList;
   });
 
-  let hadSelection = false;
   const currentCamera = (target: MapLibreMap): Camera => ({
     center: target.getCenter(),
     zoom: target.getZoom(),

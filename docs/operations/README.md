@@ -7,7 +7,7 @@ Nothing is deployed yet.
 
 ## Backup and recovery
 
-Planned, not yet tried; the schedule is open as OD-005 in the [register](../open-decisions.md).
+Once a month, by hand (OD-005 in the [register](../open-decisions.md)). Not yet tried.
 
 - **Data:** on the free plan, Cloudflare documents recovery of a D1 database to any minute of the
   last seven days. For an own copy, run
