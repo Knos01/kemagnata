@@ -126,16 +126,29 @@ test("the streets of a place are asked for before the flight, not at its end", a
   await expect(page.locator('.plate[aria-label="Trattoria Immaginaria"]')).toBeVisible();
   await page.waitForTimeout(2000); // The arrival, so that the tiles are known.
   const streets = page.waitForRequest(/\/14\/8541\/\d+\.pbf$/, { timeout: 5000 });
-  await page.evaluate(() => {
+  // The order, not the time: a slow computer must not matter. The map writes "--flight" on its
+  // element when it takes off, and asks for its own tiles from a worker, not from the page.
+  const wasFlying = await page.evaluate(async () => {
+    const map = document.querySelector<HTMLElement>('[style*="--flight"]')!;
+    map.style.removeProperty("--flight");
+    const asked: boolean[] = [];
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      if (/\/14\/8541\/\d+\.pbf$/.test(String(input))) {
+        asked.push(map.style.getPropertyValue("--flight") !== "");
+      }
+      return original(input, init);
+    };
     const row = [...document.querySelectorAll<HTMLElement>(".menu button")];
     row.find((button) => button.textContent!.includes("Trattoria Immaginaria"))!.click();
-    (window as unknown as { opened: number }).opened = performance.now();
+    while (map.style.getPropertyValue("--flight") === "") {
+      await new Promise((done) => requestAnimationFrame(done));
+    }
+    return asked;
   });
+  expect(wasFlying.length).toBeGreaterThan(0);
+  expect(wasFlying).not.toContain(true);
   await streets;
-  const waited = await page.evaluate(
-    () => performance.now() - (window as unknown as { opened: number }).opened,
-  );
-  expect(waited).toBeLessThan(450); // The shortest flight.
 });
 
 test("names reach the edge of a large sharp screen", async ({ browser }, info) => {
