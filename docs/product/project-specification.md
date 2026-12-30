@@ -37,6 +37,7 @@ All rows come from the owner's answers of 2026-12-29 unless noted.
 | FR-009 | Photos of food and venue, without hidden date or position. | confirmed | A stored photo contains no metadata. |
 | FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed, Step 2 | A repeated import changes nothing that already exists. |
 | FR-011 | Guests say which recommended places they liked, and see how often they agree with the owner and what else they may like. | confirmed on 2026-12-30 | The votes never leave the browser; every suggestion gives its reason. |
+| FR-012 | The map is in 3D and playful. | confirmed on 2026-12-30 | A globe from afar, raised buildings up close, a dish for each place. |
 
 ## Domain rules and authority
 

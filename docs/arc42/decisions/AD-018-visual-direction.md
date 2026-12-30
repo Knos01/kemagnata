@@ -8,7 +8,7 @@
 - Related requirements / quality scenarios: none
 - Related ODs / experiments / step: Step 1
 - Affected components: `web`
-- Supersedes / superseded by: none
+- Supersedes / superseded by: partly superseded by [AD-029](AD-029-toy-world-in-3d.md)
 
 ## Context and forces
 

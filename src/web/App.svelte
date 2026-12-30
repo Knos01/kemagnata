@@ -37,6 +37,7 @@
   let notice = $state("");
   let nextNotice = ""; // For the view that opens next.
   let latestLoad = 0;
+  let lastSurprise = "";
 
   const visible = $derived(places.filter((place) => matches(place, filters)));
   const selected = $derived(places.find((place) => place.id === view.id) ?? null);
@@ -107,6 +108,14 @@
     if (view.id === id || !mayLeave()) return;
     navigate({ name: "detail", id }, view.name === "detail" ? "replaceState" : "pushState");
     document.getElementById("panel")?.scrollIntoView({ block: "nearest" });
+  }
+
+  function surprise() {
+    const others = visible.filter((place) => place.id !== lastSurprise);
+    const place = others[Math.floor(Math.random() * others.length)];
+    if (!place) return;
+    lastSurprise = place.id;
+    open(place.id);
   }
 
   function openForm(id: string | null) {
@@ -239,6 +248,9 @@
       {/key}
     {:else}
       <FilterBar {places} {isOwner} bind:filters />
+      {#if visible.length > 1}
+        <button class="surprise" onclick={surprise}>Sorprendimi</button>
+      {/if}
       {#if !isOwner && places.length > 0}
         <TastePanel {places} {visible} {votes} onvote={vote} onclear={clearVotes} onselect={open} />
       {/if}

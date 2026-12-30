@@ -43,13 +43,13 @@ OD-005 and OD-008 in the [register](../open-decisions.md): backup, and protectio
 
 ## Validation and evidence
 
-Run on 2026-12-30 on Windows 11 with Node.js 22.23, on the working tree of the taste
-feature:
+Run on 2026-12-30 on Windows 11 with Node.js 22.23, on the working tree of the 3D
+map:
 
 | Check | Boundary | Result |
 | --- | --- | --- |
-| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 60 passed |
-| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 40 passed |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 67 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap | 42 passed |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |
 
