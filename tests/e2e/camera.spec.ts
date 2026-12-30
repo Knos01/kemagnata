@@ -31,7 +31,7 @@ function freeArea(page: Page) {
   return {
     left: isWide ? 470 : 50,
     right: width - 50,
-    top: 60,
+    top: 88,
     bottom: height * (isWide ? 1 : 0.55) - (isWide ? 60 : 0),
   };
 }

@@ -96,7 +96,7 @@ export const MAP_STYLE: StyleSpecification = {
       source: "world",
       "source-layer": "park",
       minzoom: 9,
-      paint: { "fill-color": WOOD },
+      paint: { "fill-color": WOOD, "fill-antialias": false },
     },
     {
       id: "water",
@@ -124,7 +124,8 @@ export const MAP_STYLE: StyleSpecification = {
       source: "world",
       "source-layer": "boundary",
       filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
-      paint: { "line-color": "#ffffff", "line-width": 1.5, "line-dasharray": [2, 1.5] },
+      // Not dashed: dashes need a shader of their own, and the map stands still while it compiles.
+      paint: { "line-color": "#ffffff", "line-width": 1 },
     },
     {
       id: "buildings",

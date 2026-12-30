@@ -38,6 +38,7 @@ All rows come from the owner's answers of 2026-12-29 unless noted.
 | FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed, Step 2 | A repeated import changes nothing that already exists. |
 | FR-011 | Guests say which recommended places they liked, and see how often they agree with the owner and what else they may like. | confirmed on 2026-12-30 | The votes never leave the browser; every suggestion gives its reason. |
 | FR-012 | The map is in 3D and playful. | confirmed on 2026-12-30 | A globe from afar, raised buildings up close, a dish for each place. |
+| FR-013 | The map moves smoothly and shows the name of each place above its dish. | confirmed on 2026-12-30 | Names never cover each other or another dish; the selected, hovered or focused one is always shown. |
 | FR-014 | Guests and owner can sort the visible places by distance from where they are. | chosen by the agent on 2026-12-30 under the owner's delegation | Each row shows its distance; the position is never sent, stored or logged. |
 | FR-015 | Guests can mark places to try and see only those on list and map. | chosen by the agent on 2026-12-30 under the owner's delegation | The marks survive a reload, never leave the browser, and the owner does not see them. |
 | FR-016 | A passport counts places, cities and countries and shows the most frequent cuisines; each entry narrows map and list. | chosen by the agent on 2026-12-30 under the owner's delegation | Counts cover only the places that person receives; tapping an entry again clears it. |

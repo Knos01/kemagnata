@@ -235,6 +235,7 @@ nav {
 
 /* Markers: trattoria plates standing on a stick. */
 .plate {
+  display: block;
   cursor: pointer;
   width: 44px;
   height: 58px;
@@ -272,9 +273,11 @@ nav {
     inset 0 0 0 3px var(--muted),
     0 3px 0 var(--muted);
 }
-.plate.selected,
-.plate.draft {
+.in-front {
   z-index: 1;
+}
+.maplibregl-marker:is(:hover, :focus-within) {
+  z-index: 2;
 }
 .plate.selected .dish-top,
 .plate.draft .dish-top {
@@ -288,6 +291,50 @@ nav {
   outline: 3px solid var(--navy);
   outline-offset: 2px;
 }
+
+/* Names: small enamel signs above the dishes. Their size is repeated in names.ts. */
+.plate-name {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  width: max-content;
+  max-width: 10rem;
+  height: 24px;
+  overflow: hidden;
+  padding: 0 0.5rem;
+  border: 2px solid var(--white);
+  border-radius: 6px;
+  background: var(--cobalt);
+  color: var(--white);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+.plate:is(.named, .selected, :hover, :focus-visible) .plate-name {
+  visibility: inherit; /* Not on the far side of the globe. */
+  opacity: 1;
+}
+.plate.selected .plate-name {
+  background: var(--yolk);
+  color: var(--navy);
+  transform: translate(-50%, -20px);
+}
+.plate:is(:hover, :focus-visible) .plate-name {
+  height: auto;
+  max-width: 14rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
+}
+
 .maplibregl-marker-covered {
   visibility: hidden; /* On the far side of the globe: neither tapped nor focused. */
   pointer-events: none;
@@ -297,8 +344,8 @@ nav {
   .dish-top {
     animation: serve 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) backwards;
   }
-  .plate.selected .dish-top {
-    animation: hop 0.6s 1.9s;
+  .plate.selected :is(.dish-top, .plate-name) {
+    animation: hop 0.6s var(--flight, 0s); /* On landing. */
   }
 }
 .map.arriving .plate:not(.draft) {
@@ -311,7 +358,7 @@ nav {
 }
 @keyframes hop {
   40% {
-    transform: translateY(-14px) scale(1.35);
+    translate: 0 -14px;
   }
 }
 
