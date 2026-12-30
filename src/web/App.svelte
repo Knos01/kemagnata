@@ -10,8 +10,11 @@
   import { Nearby } from "./nearby.svelte";
   import TastePanel from "./components/TastePanel.svelte";
   import { ApiError, explain, guestApi, ownerApi, whenSessionExpires } from "./api";
+  import { linkedPlace, placeFragment } from "./place-link";
+  import { shareLink } from "./share";
   import FilterBar from "./components/FilterBar.svelte";
   import Login from "./components/Login.svelte";
+  import Passport from "./components/Passport.svelte";
   import PlaceDetail from "./components/PlaceDetail.svelte";
   import PlaceForm from "./components/PlaceForm.svelte";
   import PlaceList from "./components/PlaceList.svelte";
@@ -63,7 +66,10 @@
       const answer = await api.places();
       if (current !== latestLoad) return; // A newer answer is on its way.
       places = answer;
-      status = "ready";
+      if (status !== "ready") {
+        status = "ready";
+        openAddress();
+      }
       if (notice === STALE_LIST) notice = "";
     } catch (error) {
       if (current !== latestLoad) return;
@@ -80,7 +86,22 @@
    * Each view is a browser history entry, so the phone's Back button moves inside the app.
    * The order is always list, detail, form; moving between places replaces the detail.
    */
-  history.replaceState(LIST, "");
+
+  /** Start from the place named by a guest's address, with the list one step behind it. */
+  function openAddress() {
+    const id = isOwner ? null : linkedPlace(location.hash);
+    const place = places.find((item) => item.id === id);
+    const current = history.state as View | null;
+    if (place && !matches(place, filters)) filters = { ...NO_FILTERS };
+    if (place && current?.name === "detail" && current.id === id) {
+      show(current); // Reloaded: the list is already behind.
+      return;
+    }
+    // The same words for hidden, deleted and invented places.
+    if (id && !place) nextNotice = "Il posto di questo link non è nell'elenco.";
+    navigate(LIST, "replaceState");
+    if (place) navigate({ name: "detail", id: place.id }, "pushState", placeFragment(place.id));
+  }
 
   function show(next: View) {
     // The browser history can still name a place that was deleted.
@@ -103,8 +124,12 @@
     }
   }
 
-  function navigate(next: View, method: "pushState" | "replaceState" = "pushState") {
-    history[method](next, "");
+  function navigate(
+    next: View,
+    method: "pushState" | "replaceState" = "pushState",
+    fragment = "", // Only a shared link names its place in the address.
+  ) {
+    history[method](next, "", location.pathname + fragment);
     show(next);
   }
 
@@ -115,7 +140,9 @@
       history.pushState(view, "");
       return;
     }
-    show((event.state as View | null) ?? LIST);
+    // Only a new address, typed or pasted over the page, comes without a view.
+    if (event.state) show(event.state as View);
+    else if (status === "ready") openAddress();
   }
 
   function open(id: string) {
@@ -198,12 +225,27 @@
     }
   }
 
+  /** The owner's link is kept after a failure: some phones share only right after a tap. */
+  let guestLink = isOwner ? "" : `${location.origin}/s/${shareToken}`;
+
+  async function sharePlace({ id, name }: GuestPlace): Promise<string> {
+    try {
+      guestLink ||= await ownerApi.shareLink();
+      const message = await shareLink(name, guestLink + placeFragment(id));
+      if (isOwner) guestLink = "";
+      return message;
+    } catch (error) {
+      return explain(error, "Link non copiato. Controlla la connessione e riprova.");
+    }
+  }
+
   async function logOut() {
     try {
       await ownerApi.logOut();
       latestLoad++; // An answer still on its way must not bring the places back.
       places = [];
       nearby.stop();
+      guestLink = "";
       status = "login";
     } catch {
       notice = "Non sei uscito. Controlla la connessione e riprova.";
@@ -270,6 +312,7 @@
           wished={wishes.includes(selected.id)}
           onwish={isOwner ? null : () => wish(selected.id)}
           onback={() => history.back()}
+          onshare={() => sharePlace(selected)}
           onedit={() => openForm(selected.id)}
           onchanged={load}
           onedited={(isDirty) => (hasUnsavedEdits = isDirty)}
@@ -278,6 +321,9 @@
       {/key}
     {:else}
       <FilterBar {places} {isOwner} wishCount={wishes.length} bind:filters />
+      {#if places.length > 0}
+        <Passport {places} visibleCount={visible.length} bind:filters />
+      {/if}
       {#if visible.length > 1}
         <button class="surprise" onclick={surprise}>Sorprendimi</button>
       {/if}

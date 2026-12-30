@@ -26,6 +26,13 @@ export function create(page: Page, path: string, body: object): Promise<string> 
   );
 }
 
+/** Specs that count the shared places need the others to leave none behind. */
+export function remove(page: Page, placeIds: string[]): Promise<void> {
+  return page.evaluate(async (ids) => {
+    for (const id of ids) await fetch(`/api/owner/places/${id}`, { method: "DELETE" });
+  }, placeIds);
+}
+
 export async function photoCount(page: Page, placeId: string): Promise<number> {
   return page.evaluate(async (id) => {
     const places = (await (await fetch("/api/owner/places")).json()) as {

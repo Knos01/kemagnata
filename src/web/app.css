@@ -545,3 +545,53 @@ search summary {
   box-shadow: none;
 }
 /* Near me and places to try: end */
+
+/* Passport and place link: ink stamps that also narrow the list. */
+.passport {
+  padding: 0 1rem;
+  border: 2px dashed var(--cobalt);
+  border-radius: 6px;
+}
+.passport[open] {
+  padding-bottom: 1rem;
+}
+.passport summary {
+  min-height: 2.75rem;
+  align-content: center;
+  color: var(--cobalt);
+  cursor: pointer;
+}
+.passport [role="group"] {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+:is(main, dialog) button.passport-stamp {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  border-radius: 6px;
+  text-align: left;
+}
+.passport-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.passport small {
+  flex-shrink: 0;
+  font-weight: 400;
+}
+:is(main, dialog) .passport button.link {
+  min-height: 2.75rem;
+}
+
+/* Screen readers announce only a status that was already on the page. */
+:is(.passport, .share) [role="status"]:empty {
+  display: block;
+}
+/* A link opens a place without a tap, and the browser would then frame its heading. */
+h2:focus {
+  box-shadow: none;
+}
+/* End of passport and place link */

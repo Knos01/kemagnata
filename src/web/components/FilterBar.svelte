@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { NO_FILTERS, type Filters } from "../../shared/filters";
+  import { NO_FILTERS, sameLabel, type Filters } from "../../shared/filters";
   import type { GuestPlace } from "../../shared/place";
   import { price, VERDICT_LABELS } from "../labels";
 
@@ -16,7 +16,7 @@
     [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "it"));
 
   const inCountry = $derived(
-    places.filter((place) => !filters.country || place.country === filters.country),
+    places.filter((place) => !filters.country || sameLabel(place.country, filters.country)),
   );
   const choices = $derived([
     { key: "country", label: "Paese", values: unique(places.map((p) => p.country)) },

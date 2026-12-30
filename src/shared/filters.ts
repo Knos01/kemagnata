@@ -34,6 +34,9 @@ export function normalize(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
+/** Whether two names differ only in case or accents. */
+export const sameLabel = (a: string, b: string) => normalize(a) === normalize(b);
+
 function searchableText(place: GuestPlace): string {
   const fields = [place.name, place.city, place.country, place.cuisine, place.review];
   return normalize([...fields, ...place.occasions, ...place.tags].join(" "));
@@ -48,9 +51,9 @@ export function matches(
   const haystack = searchableText(place);
   return (
     words.every((word) => haystack.includes(word)) &&
-    (!filters.country || place.country === filters.country) &&
-    (!filters.city || place.city === filters.city) &&
-    (!filters.cuisine || place.cuisine === filters.cuisine) &&
+    (!filters.country || sameLabel(place.country, filters.country)) &&
+    (!filters.city || sameLabel(place.city, filters.city)) &&
+    (!filters.cuisine || sameLabel(place.cuisine, filters.cuisine)) &&
     (!filters.occasion || place.occasions.includes(filters.occasion)) &&
     (!filters.tag || place.tags.includes(filters.tag)) &&
     // A place without a price cannot be shown as "at most this expensive".

@@ -19,6 +19,8 @@
     /** Only guests mark places to try. */
     onwish: (() => void) | null;
     onback: () => void;
+    /** Returns what to tell the reader. */
+    onshare: () => Promise<string>;
     onedit: () => void;
     onchanged: () => Promise<void>;
     onedited: (hasUnsavedEdits: boolean) => void;
@@ -32,6 +34,7 @@
     wished,
     onwish,
     onback,
+    onshare,
     onedit,
     onchanged,
     onedited,
@@ -51,6 +54,16 @@
     ].filter(Boolean),
   );
   let error = $state("");
+  let shareMessage = $state("");
+  let isSharing = false;
+
+  async function share() {
+    if (isSharing) return;
+    isSharing = true;
+    shareMessage = "";
+    shareMessage = await onshare();
+    isSharing = false;
+  }
 
   async function attempt(action: () => Promise<unknown>, after: () => void | Promise<void>) {
     error = "";
@@ -106,6 +119,12 @@
   {#if place.review}<p class="review">{place.review}</p>{/if}
   {#if options.length > 0}<p class="options">{options.join(", ")}</p>{/if}
   <p><a href={directions} target="_blank" rel="noreferrer">Apri in Google Maps</a></p>
+  {#if !owned || owned.verdict === "recommended"}
+    <div class="share">
+      <button onclick={share}>Condividi questo posto</button>
+      <p role="status">{shareMessage}</p>
+    </div>
+  {/if}
 
   {#if onwish}
     <div class="wish-here">
