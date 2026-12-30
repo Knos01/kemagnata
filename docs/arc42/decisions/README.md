@@ -44,6 +44,7 @@ unused identifier, and add it below. Preserve identifiers across supersession.
 | [AD-033](AD-033-wishlist-stays-in-the-browser.md) | "Voglio andarci" marks stay in the guest's browser | `web`, `shared` | accepted (agent) | not applicable | implemented |
 | [AD-034](AD-034-passport.md) | A passport computed in the browser | `web` | accepted (agent) | not applicable | implemented |
 | [AD-035](AD-035-link-to-one-place.md) | A link to one place, named after the "#" | `web` | accepted (agent) | not applicable | implemented |
+| [AD-036](AD-036-import-google-reviews.md) | Reviews imported from a Google Takeout file, read in the browser | `web`, `worker`, `database`, `shared` | accepted (agent) | not applicable | implemented |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`

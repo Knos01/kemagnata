@@ -39,6 +39,17 @@ Requirements: FR-003, FR-004, FR-008, FR-009.
 Every field, visit and photo can be changed or deleted. Deletion asks for confirmation and
 cannot be undone in the app. Changing the verdict hides a place from guests at once.
 
+## J-005: The owner imports Google Maps reviews
+
+Requirements: FR-004, FR-010.
+
+1. The owner downloads the reviews from Google Takeout and chooses "Importa da Google".
+2. The page lists what is new and separates what may not be a restaurant or may already be there.
+3. The owner chooses the places and, if wanted, a verdict. Otherwise they stay "Da giudicare".
+
+A file without reviews is refused with the reason. A failed import can be repeated safely.
+Reviews without a name or position are listed, to be added by hand.
+
 ## J-004: The owner revokes the link
 
 Requirement: FR-001. The owner replaces the secret as described in

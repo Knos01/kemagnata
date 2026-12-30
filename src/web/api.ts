@@ -1,4 +1,10 @@
-import type { GuestPlace, OwnerPlace, PlaceInput, VisitInput } from "../shared/place";
+import type {
+  GuestPlace,
+  ImportedPlace,
+  OwnerPlace,
+  PlaceInput,
+  VisitInput,
+} from "../shared/place";
 
 export class ApiError extends Error {
   constructor(readonly status: number) {
@@ -54,6 +60,11 @@ export const ownerApi = {
   },
   photoUrl: (id: string) => `/api/owner/photos/${id}`,
   createPlace: (input: PlaceInput) => create("/api/owner/places", input),
+  /** Returns how many were added; the others were already there. */
+  importPlaces: async (places: ImportedPlace[]) => {
+    const response = await request("POST", "/api/owner/import", { places });
+    return ((await response.json()) as { added: number }).added;
+  },
   updatePlace: (id: string, input: PlaceInput) => request("PUT", `/api/owner/places/${id}`, input),
   deletePlace: (id: string) => request("DELETE", `/api/owner/places/${id}`),
   createVisit: (placeId: string, input: VisitInput) =>

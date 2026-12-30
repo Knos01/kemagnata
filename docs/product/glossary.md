@@ -17,5 +17,6 @@
 | Mark ("Voglio andarci") | A shared place that a guest wants to try. It stays in their browser and is independent of the vote. | FR-015 |
 | Passport | The counts of places, cities, countries and cuisines, computed from the places a person receives. | FR-016 |
 | Place link | The secret link followed by the identifier of one place. It opens the whole map on that place. | FR-017 |
+| Google key | The number Google gives to a place. It recognizes an imported place the next time; guests never receive it. | FR-010 |
 | Guest | Anyone who opens the secret link. | FR-001 |
 | Secret link | The address that lets guests in. Whoever has it can forward it. | FR-001 |

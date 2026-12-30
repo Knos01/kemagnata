@@ -38,4 +38,5 @@ Chosen by the project owner on 2026-12-29 in the agent conversation.
 
 ## Implementation and evidence
 
-Not implemented. Planned for [Step 2](../../roadmap/step-2-google-maps-import.md).
+Implemented for reviews by [AD-036](AD-036-import-google-reviews.md). Photos are planned for
+[Step 2](../../roadmap/step-2-google-maps-import.md).

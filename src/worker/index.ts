@@ -3,7 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
-import { placeInputSchema, visitInputSchema, type VisitInput } from "../shared/place";
+import { importSchema, placeInputSchema, visitInputSchema, type VisitInput } from "../shared/place";
 import { addDays, todayInRome } from "../shared/recency";
 import { logIn, logOut, ownerOnly, shareLinkOnly, type AppEnv } from "./auth";
 import { stripJpegMetadata } from "./jpeg";
@@ -69,6 +69,10 @@ app.get("/api/owner/share-link", (c) => c.json({ path: `/s/${c.env.SHARE_TOKEN}`
 app.post("/api/owner/places", async (c) => {
   const id = await store.createPlace(c.env.DB, await readJson(c, placeInputSchema));
   return c.json({ id }, 201);
+});
+app.post("/api/owner/import", async (c) => {
+  const { places } = await readJson(c, importSchema);
+  return c.json({ added: await store.importPlaces(c.env.DB, places) });
 });
 app.put("/api/owner/places/:id", async (c) => {
   const input = await readJson(c, placeInputSchema);

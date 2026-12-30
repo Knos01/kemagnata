@@ -11,6 +11,7 @@
   import TastePanel from "./components/TastePanel.svelte";
   import { ApiError, explain, guestApi, ownerApi, whenSessionExpires } from "./api";
   import { linkedPlace, placeFragment } from "./place-link";
+  import { countPlaces } from "./passport";
   import { shareLink } from "./share";
   import FilterBar from "./components/FilterBar.svelte";
   import Login from "./components/Login.svelte";
@@ -19,7 +20,7 @@
   import PlaceForm from "./components/PlaceForm.svelte";
   import PlaceList from "./components/PlaceList.svelte";
 
-  type View = { name: "list" | "detail" | "form"; id: string | null };
+  type View = { name: "list" | "detail" | "form" | "import"; id: string | null };
   const LIST: View = { name: "list", id: null };
   const STALE_LIST = "Elenco non aggiornato. Controlla la connessione.";
 
@@ -148,7 +149,7 @@
   function open(id: string) {
     if (view.name === "form") return; // The map is choosing a position.
     if (view.id === id || !mayLeave()) return;
-    navigate({ name: "detail", id }, view.name === "detail" ? "replaceState" : "pushState");
+    navigate({ name: "detail", id }, view.name === "list" ? "pushState" : "replaceState");
     document.getElementById("panel")?.scrollIntoView({ block: "nearest" });
   }
 
@@ -170,7 +171,7 @@
     if (isOpen()) hasUnsavedEdits = false;
     const previous = places.find((place) => place.id === id);
     // Shown at once: if the refresh fails, a second edit must not start from the old text.
-    const empty = { visitedRecently: false, visits: [], photos: [] };
+    const empty = { googleKey: null, visitedRecently: false, visits: [], photos: [] };
     places = [
       ...places.filter((place) => place !== previous),
       { ...empty, ...previous, ...input, id },
@@ -180,6 +181,14 @@
     nextNotice = notice;
     if (!previous) navigate({ name: "detail", id }, "replaceState");
     else history.back();
+  }
+
+  async function imported(added: number) {
+    await load();
+    if (view.name !== "import") return; // The owner is already elsewhere.
+    nextNotice =
+      notice || (added === 0 ? "Nessun posto nuovo." : `Importati: ${countPlaces(added)}.`);
+    history.back();
   }
 
   async function deleted(id: string) {
@@ -286,6 +295,7 @@
       {#if isOwner && view.name === "list"}
         <nav aria-label="Gestione">
           <button class="primary" onclick={() => openForm(null)}>Aggiungi posto</button>
+          <button onclick={() => navigate({ name: "import", id: null })}>Importa da Google</button>
           <button onclick={copyShareLink}>Copia link</button>
           <button onclick={logOut}>Esci</button>
         </nav>
@@ -302,6 +312,19 @@
         onedited={() => (hasUnsavedEdits = true)}
         oncancel={() => history.back()}
       />
+    {:else if view.name === "import" && isOwner}
+      {#await import("./components/GoogleImport.svelte")}
+        <p role="status">Un momento…</p>
+      {:then { default: GoogleImport }}
+        <GoogleImport
+          known={places as OwnerPlace[]}
+          onimported={imported}
+          oncancel={() => history.back()}
+        />
+      {:catch}
+        <p class="error" role="alert">Pagina non caricata. Controlla la connessione e riprova.</p>
+        <button class="back" onclick={() => history.back()}>Tutti i posti</button>
+      {/await}
     {:else if view.name === "detail" && selected}
       {#key selected.id}
         <PlaceDetail

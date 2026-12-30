@@ -1,4 +1,11 @@
-import type { GuestPlace, OwnerPlace, PlaceInput, Verdict, VisitInput } from "../shared/place";
+import type {
+  GuestPlace,
+  ImportedPlace,
+  OwnerPlace,
+  PlaceInput,
+  Verdict,
+  VisitInput,
+} from "../shared/place";
 import { recentCutoff } from "../shared/recency";
 
 interface PublicPlaceRow {
@@ -19,6 +26,7 @@ interface PublicPlaceRow {
 interface OwnerPlaceRow extends PublicPlaceRow {
   verdict: Verdict;
   private_note: string;
+  google_key: string | null;
 }
 interface GuestPlaceRow extends PublicPlaceRow {
   latest_visit: string | null;
@@ -41,7 +49,7 @@ const PUBLIC_COLUMNS = `id, name, lat, lng, city, country, cuisine, price_level,
 export async function listOwnerPlaces(db: D1Database, today: string): Promise<OwnerPlace[]> {
   const [places, visits, photos] = await db.batch([
     db.prepare(
-      `SELECT ${PUBLIC_COLUMNS}, verdict, private_note FROM places ORDER BY name COLLATE NOCASE, id`,
+      `SELECT ${PUBLIC_COLUMNS}, verdict, private_note, google_key FROM places ORDER BY name COLLATE NOCASE, id`,
     ),
     db.prepare("SELECT id, place_id, visited_on, note FROM visits ORDER BY visited_on DESC, id"),
     db.prepare("SELECT id, place_id, visit_id FROM photos ORDER BY id"),
@@ -58,6 +66,7 @@ export async function listOwnerPlaces(db: D1Database, today: string): Promise<Ow
       visitedRecently: latestVisit !== undefined && latestVisit > cutoff,
       verdict: row.verdict,
       privateNote: row.private_note,
+      googleKey: row.google_key,
       visits: ownVisits.map(({ id, visited_on, note }) => ({ id, visitedOn: visited_on, note })),
       photos: (photosByPlace.get(row.id) ?? []).map(({ id, visit_id }) => ({
         id,
@@ -131,17 +140,26 @@ function placeValues(input: PlaceInput) {
   ];
 }
 
+const INSERT_PLACE = `INSERT INTO places (name, lat, lng, city, country, cuisine, price_level,
+    verdict, vegetarian_options, vegan_options, occasions, tags, review, private_note, id, google_key)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
 export async function createPlace(db: D1Database, input: PlaceInput): Promise<string> {
   const id = crypto.randomUUID();
   await db
-    .prepare(
-      `INSERT INTO places (name, lat, lng, city, country, cuisine, price_level, verdict,
-         vegetarian_options, vegan_options, occasions, tags, review, private_note, id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(...placeValues(input), id)
+    .prepare(INSERT_PLACE)
+    .bind(...placeValues(input), id, null)
     .run();
   return id;
+}
+
+/** All or none. A place imported before is left as it is. Returns how many were added. */
+export async function importPlaces(db: D1Database, places: ImportedPlace[]): Promise<number> {
+  const insert = db.prepare(`${INSERT_PLACE} ON CONFLICT (google_key) DO NOTHING`);
+  const results = await db.batch(
+    places.map((place) => insert.bind(...placeValues(place), crypto.randomUUID(), place.googleKey)),
+  );
+  return results.filter((result) => result.meta.changes > 0).length;
 }
 
 export async function updatePlace(db: D1Database, id: string, input: PlaceInput) {

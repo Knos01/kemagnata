@@ -20,6 +20,7 @@ const place: OwnerPlace = {
   photos: [],
   verdict: "recommended",
   privateNote: "segreto",
+  googleKey: null,
   visits: [],
 };
 const accepts = (filters: Partial<Filters>, target = place) =>

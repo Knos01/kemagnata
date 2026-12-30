@@ -12,5 +12,5 @@
     "tests/fixtures.ts",
     "worker-configuration.d.ts"
   ],
-  "exclude": []
+  "exclude": ["tests/unit/google-reviews.test.ts"]
 }

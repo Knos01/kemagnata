@@ -23,7 +23,7 @@ API, pages, database schema, tests, CI and deployment runbook.
 
 ## Non-goals
 
-Google Maps import, address search, free-form questions, offline use.
+Google Maps photos (reviews were brought forward by the owner on 2026-12-30), address search, free-form questions, offline use.
 
 ## Exit criteria
 
@@ -34,6 +34,7 @@ Google Maps import, address search, free-form questions, offline use.
 | Places, visits and photos can be added, corrected and removed | met locally; photos can be added and removed |
 | Search and every filter narrow map and list | met locally |
 | Map with names, distance, places to try, passport and place links (added on 2026-12-30) | met locally with invented places |
+| Google Maps reviews are imported once, without overwriting edits (added on 2026-12-30) | met locally with invented files; not tried on a real export |
 | A guest compares tastes and gets suggestions with a reason (added on 2026-12-30) | met locally with invented places |
 | Usable at phone and desktop size | met in Chromium; not tried on a real phone or Safari |
 | Deployed to the owner's account and tried by the owner | not started |
@@ -46,12 +47,12 @@ OD-005 (backup) and OD-008 (home area), both resolved by the owner on 2026-12-30
 ## Validation and evidence
 
 Run on 2026-12-30 on Windows 11 with Node.js 22.23, on the working tree with the
-lighter map and the new list features:
+lighter map, the new list features and the review import:
 
 | Check | Boundary | Result |
 | --- | --- | --- |
-| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 103 passed |
-| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap except where a test stalls it | 100 passed |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 121 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap except where a test stalls it | 104 passed |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |
 
@@ -77,7 +78,7 @@ and was corrected. Nobody has reviewed these last corrections separately.
 
 Three agents then worked at the same time on the map with names (FR-013), distance and places to try
 (FR-014, FR-015), and passport and place links (FR-016, FR-017). A fourth context joined their work,
-ran every check again and corrected the late streets. No separate review of this work yet.
+ran every check again and corrected the late streets. The review import (FR-010) followed. No separate review of this work yet.
 
 Not run: anything on a real Cloudflare account, Safari, a real phone, HEIC photos, an
 accessibility audit, and a large number of places.

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { create, GUEST_PATH, logIn, openPlace } from "./helpers";
+import { create, GUEST_PATH, logIn, openPlace, remove } from "./helpers";
 
 test("a guest compares tastes and gets a suggestion, and the votes never leave", async ({
   page,
@@ -9,8 +9,9 @@ test("a guest compares tastes and gets a suggestion, and the votes never leave",
   const suffix = `${info.testId.slice(-4)}-${info.project.name}`;
   const shared = { verdict: "recommended", cuisine: `cucina-${suffix}`, city: suffix };
   const names = ["Uno", "Due", "Tre", "Quattro"].map((name) => `${name} ${suffix}`);
+  const ids: string[] = [];
   for (const name of names) {
-    await create(page, "/api/owner/places", { ...shared, name, lat: -40, lng: -70 });
+    ids.push(await create(page, "/api/owner/places", { ...shared, name, lat: -40, lng: -70 }));
   }
 
   await page.goto(GUEST_PATH);
@@ -40,6 +41,7 @@ test("a guest compares tastes and gets a suggestion, and the votes never leave",
   await panel.getByRole("button", { name: "Cancella le mie risposte" }).click();
   await expect(panel.getByText("in 3 posti")).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await remove(page, ids);
 });
 
 test("unknown places are not asked again, the focus is kept and another tab stays in step", async ({

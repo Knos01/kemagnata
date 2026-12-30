@@ -226,3 +226,34 @@ test("deleting a place also removes its visits and photo files", async () => {
   expect(await env.PHOTOS.head(photoId)).toBeNull();
   expect(await env.DB.prepare("SELECT count(*) AS n FROM visits").first("n")).toBe(0);
 });
+
+test("importing twice adds nothing, keeps later edits and shows nothing to guests", async () => {
+  const place = { name: "Da Finto", lat: 45, lng: 9, googleKey: "123" };
+  const other = { ...place, name: "Altro", googleKey: "456" };
+  const add = async (...places: object[]) =>
+    (await call("POST", "/api/owner/import", { places })).json<{ added: number }>();
+  expect(await add(place)).toEqual({ added: 1 });
+  const [imported] = await ownerPlaces();
+  expect(imported).toMatchObject({ googleKey: "123", verdict: "to_judge", visits: [] });
+  expect(await guestPlaces()).toEqual([]);
+
+  const edited = { name: "Nome mio", lat: 46, lng: 10, verdict: "recommended", review: "Mia" };
+  await call("PUT", `/api/owner/places/${imported!.id}`, edited);
+  expect(await add(place, other)).toEqual({ added: 1 });
+  const after = await ownerPlaces();
+  expect(after).toHaveLength(2);
+  expect(after.find(({ id }) => id === imported!.id)).toMatchObject({
+    ...edited,
+    googleKey: "123",
+  });
+  expect(JSON.stringify(await guestPlaces())).not.toMatch(/googleKey|123/);
+});
+
+test("an import with one wrong place adds none, and needs the login", async () => {
+  const good = { name: "Da Finto", lat: 45, lng: 9, googleKey: "1" };
+  const bad = { ...good, lat: 91, googleKey: "2" };
+  expect((await call("POST", "/api/owner/import", { places: [good, bad] })).status).toBe(400);
+  expect(await ownerPlaces()).toEqual([]);
+  const noLogin = await call("POST", "/api/owner/import", { places: [good] }, { Cookie: "" });
+  expect(noLogin.status).toBe(401);
+});

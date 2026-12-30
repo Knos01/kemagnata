@@ -17,8 +17,8 @@ places.
 
 ## First-release scope
 
-Map, list, filters, place detail and manual input. Import from Google Maps follows in the next
-step. Works on current phone and computer browsers.
+Map, list, filters, place detail and manual input. Google Maps reviews can be imported;
+photos follow in the next step. Works on current phone and computer browsers.
 
 ## Requirements
 
@@ -35,7 +35,7 @@ All rows come from the owner's answers of 2026-12-29 unless noted.
 | FR-007 | Text search and filters by country, city, cuisine, price, occasion, tag, vegetarian options and vegan options. | confirmed | Every filter narrows map and list. |
 | FR-008 | A place can have several visits, each with date, note and photos. | confirmed | Visits can be added, corrected and removed. |
 | FR-009 | Photos of food and venue, without hidden date or position. | confirmed | A stored photo contains no metadata. |
-| FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed, Step 2 | A repeated import changes nothing that already exists. |
+| FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed; reviews brought forward by the owner on 2026-12-30, photos in Step 2 | A repeated import changes nothing that already exists. |
 | FR-011 | Guests say which recommended places they liked, and see how often they agree with the owner and what else they may like. | confirmed on 2026-12-30 | The votes never leave the browser; every suggestion gives its reason. |
 | FR-012 | The map is in 3D and playful. | confirmed on 2026-12-30 | A globe from afar, raised buildings up close, a dish for each place. |
 | FR-013 | The map moves smoothly and shows the name of each place above its dish. | confirmed on 2026-12-30 | Names never cover each other or another dish; the selected, hovered or focused one is always shown. |

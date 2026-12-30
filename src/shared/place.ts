@@ -29,6 +29,15 @@ export const placeInputSchema = z.object({
 });
 export type PlaceInput = z.infer<typeof placeInputSchema>;
 
+/** Places chosen from a Google Maps export. The key recognizes them at the next import. */
+export const importSchema = z.object({
+  places: z
+    .array(placeInputSchema.extend({ googleKey: z.string().min(1).max(500) }))
+    .min(1)
+    .max(40),
+});
+export type ImportedPlace = z.infer<typeof importSchema>["places"][number];
+
 export const visitInputSchema = z.object({
   visitedOn: z.iso.date(),
   note: longText.default(""),
@@ -63,6 +72,8 @@ export interface Visit {
 export interface OwnerPlace extends GuestPlace {
   verdict: Verdict;
   privateNote: string;
+  /** The Google Maps place it was imported from. */
+  googleKey: string | null;
   visits: Visit[];
   photos: { id: string; visitId: string | null }[];
 }
