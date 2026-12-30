@@ -3,7 +3,13 @@ import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
-import { importSchema, placeInputSchema, visitInputSchema, type VisitInput } from "../shared/place";
+import {
+  importSchema,
+  placeInputSchema,
+  verdictInputSchema,
+  visitInputSchema,
+  type VisitInput,
+} from "../shared/place";
 import { addDays, todayInRome } from "../shared/recency";
 import { logIn, logOut, ownerOnly, shareLinkOnly, type AppEnv } from "./auth";
 import { stripJpegMetadata } from "./jpeg";
@@ -77,6 +83,11 @@ app.post("/api/owner/import", async (c) => {
 app.put("/api/owner/places/:id", async (c) => {
   const input = await readJson(c, placeInputSchema);
   if (!(await store.updatePlace(c.env.DB, c.req.param("id"), input))) throw notFound();
+  return c.body(null, 204);
+});
+app.put("/api/owner/places/:id/verdict", async (c) => {
+  const { verdict } = await readJson(c, verdictInputSchema);
+  if (!(await store.setVerdict(c.env.DB, c.req.param("id"), verdict))) throw notFound();
   return c.body(null, 204);
 });
 app.delete("/api/owner/places/:id", async (c) => {

@@ -79,3 +79,49 @@ test("a failed import keeps the choices and can be repeated", async ({ page }, i
   }, name);
   await remove(page, ids);
 });
+
+const idsOf = (page: Page, prefix: string) =>
+  page.evaluate(async (start) => {
+    const places = (await (await fetch("/api/owner/places")).json()) as {
+      id: string;
+      name: string;
+    }[];
+    return places.filter(({ name }) => name.startsWith(start)).map(({ id }) => id);
+  }, prefix);
+
+test("an import interrupted halfway shows what was added and counts everything", async ({
+  page,
+}, info) => {
+  await logIn(page);
+  const prefix = `Mensa ${info.testId.slice(-4)}-${info.project.name}`;
+  const reviews = Array.from({ length: 42 }, (_, index) => review(`${prefix} ${index}`));
+  let requests = 0;
+  await page.route("**/api/owner/import", async (route) => {
+    requests++;
+    if (requests === 2) return route.abort();
+    if (requests === 3) await route.fetch(); // Saved, but the answer is lost.
+    return requests === 3 ? route.abort() : route.continue();
+  });
+  await manage(page, "Importa da Google");
+  await choose(page, Buffer.from(collection(...reviews)), "reviews.json");
+  await page.getByRole("button", { name: "Aggiungi 42 posti" }).click();
+  await expect(page.getByRole("alert")).toContainText("Importazione non finita");
+  await expect(page.getByText("Già importati: 40.")).toBeVisible();
+  await page.getByRole("button", { name: "Aggiungi 2 posti" }).click();
+  await expect(page.getByText("Importati: 42 posti.")).toBeVisible();
+  await remove(page, await idsOf(page, prefix));
+});
+
+test("choices made for the import are not dropped without asking", async ({ page }) => {
+  await logIn(page);
+  await manage(page, "Importa da Google");
+  await choose(page, Buffer.from(collection(review("Mensa Scelta"))), "reviews.json");
+  const box = page.getByRole("checkbox", { name: "Mensa Scelta" });
+  await box.uncheck();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.locator('.plate[aria-label="Trattoria Immaginaria"]').dispatchEvent("click");
+  await expect(box).not.toBeChecked();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Tutti i posti" }).click();
+  await expect(page.locator(".menu")).toBeVisible();
+});

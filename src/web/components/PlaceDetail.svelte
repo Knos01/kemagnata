@@ -23,8 +23,9 @@
     /** Returns what to tell the reader. */
     onshare: () => Promise<string>;
     onedit: () => void;
-    /** The verdict is saved: show it everywhere. */
-    onjudged: (id: string, verdict: Verdict) => Promise<void>;
+    /** A new verdict is on its way: until then the form would start from the old one. */
+    isJudging: boolean;
+    onjudge: (id: string, verdict: Verdict) => Promise<void>;
     onchanged: () => Promise<void>;
     onedited: (hasUnsavedEdits: boolean) => void;
     ondeleted: (id: string) => void;
@@ -39,7 +40,8 @@
     onback,
     onshare,
     onedit,
-    onjudged,
+    isJudging,
+    onjudge,
     onchanged,
     onedited,
     ondeleted,
@@ -60,7 +62,6 @@
   let error = $state("");
   let shareMessage = $state("");
   let isSharing = false;
-  let isJudging = $state(false);
 
   type Section = "review" | "visits" | "private";
   const SECTIONS: { section: Section; label: string }[] = [
@@ -72,12 +73,7 @@
 
   async function judge(target: OwnerPlace, verdict: Verdict) {
     if (isJudging || target.verdict === verdict) return;
-    isJudging = true;
-    await attempt(
-      () => ownerApi.updatePlace(target.id, { ...target, verdict }),
-      () => onjudged(target.id, verdict),
-    );
-    isJudging = false;
+    await attempt(() => onjudge(target.id, verdict));
   }
 
   async function share() {
@@ -88,11 +84,11 @@
     isSharing = false;
   }
 
-  async function attempt(action: () => Promise<unknown>, after: () => void | Promise<void>) {
+  async function attempt(action: () => Promise<unknown>, after?: () => void | Promise<void>) {
     error = "";
     try {
       await action();
-      await after();
+      await after?.();
     } catch (cause) {
       error = explain(cause, "Modifica non salvata. Controlla la connessione e riprova.");
     }
@@ -210,6 +206,6 @@
     {#if !owned || owned.verdict === "recommended"}
       <button aria-label="Condividi questo posto" onclick={share}>Condividi</button>
     {/if}
-    {#if owned}<button onclick={onedit}>Modifica</button>{/if}
+    {#if owned}<button aria-disabled={isJudging} onclick={onedit}>Modifica</button>{/if}
   </footer>
 </article>

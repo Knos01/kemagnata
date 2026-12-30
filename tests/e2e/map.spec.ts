@@ -137,3 +137,21 @@ test("the streets of a place are asked for before the flight, not at its end", a
   );
   expect(waited).toBeLessThan(450); // The shortest flight.
 });
+
+test("names reach the edge of a large sharp screen", async ({ browser }, info) => {
+  test.skip(info.project.name === "phone", "A screen of its own, the same for both projects.");
+  const page = await browser.newPage({
+    viewport: { width: 2560, height: 1000 },
+    deviceScaleFactor: 2,
+    reducedMotion: "reduce",
+    baseURL: info.project.use.baseURL!,
+  });
+  await page.route("https://tiles.openfreemap.org/**", () => {}); // The names need no streets.
+  await showPlaces(page, ["Osteria Finta", "Bar Inventato"], 0.05);
+  await page.goto(GUEST_PATH);
+  await expect
+    .poll(async () => (await plate(page, "Bar Inventato").boundingBox())?.x, { timeout: 15_000 })
+    .toBeGreaterThan(2100);
+  await expect(nameOf(page, "Bar Inventato")).toBeVisible();
+  await page.close();
+});

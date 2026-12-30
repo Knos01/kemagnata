@@ -127,9 +127,10 @@ export class Plates {
 
   #arrangeNames() {
     this.#arrangedAt = performance.now();
-    const canvas = this.#map.getCanvas();
-    const ratio = this.#map.getPixelRatio(); // Unlike clientWidth, this does not force a layout.
-    const [right, bottom] = [canvas.width / ratio, canvas.height / ratio];
+    // Unlike clientWidth, the written style does not force a layout. The pixels of the canvas are
+    // no measure: MapLibre keeps them under a limit on large sharp screens.
+    const { width, height } = this.#map.getCanvas().style;
+    const [right, bottom] = [parseFloat(width), parseFloat(height)];
     const standing = [];
     for (const id of this.#order) {
       const { marker, width } = this.#plates.get(id)!;

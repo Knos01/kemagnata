@@ -43,7 +43,9 @@ kept on the local branch `prototype/menu`. The owner's choice comes first.
 - A place has a fixed bar with directions, sharing and editing. For the owner it is divided into
   review, visits and photos, and private part. Hidden parts keep what is being written.
 - The owner changes the verdict with one tap on the open place, because many imported places wait for
-  one. The page says at once who can see the place.
+  one. The page says at once who can see the place. The verdict is saved alone, so a page opened
+  long ago cannot bring old texts back.
+- "Gusti" asks about every shared place: the filters belong to "Posti".
 - The fonts do not change.
 
 ## Consequences

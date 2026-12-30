@@ -175,6 +175,11 @@ export async function updatePlace(db: D1Database, id: string, input: PlaceInput)
   return result.meta.changes > 0;
 }
 
+export async function setVerdict(db: D1Database, id: string, verdict: Verdict): Promise<boolean> {
+  const update = db.prepare("UPDATE places SET verdict = ? WHERE id = ?");
+  return (await update.bind(verdict, id).run()).meta.changes > 0;
+}
+
 /** Delete the place and return its photo ids, or null when it does not exist. */
 export async function deletePlace(db: D1Database, id: string): Promise<string[] | null> {
   const [photos, , , places] = await db.batch<{ id: string }>([

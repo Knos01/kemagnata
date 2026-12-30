@@ -97,11 +97,11 @@ test("the owner judges with one tap, and guests see it at once", async ({ page }
   }, id);
   expect(saved).toMatchObject({ ...body, verdict: "recommended" });
 
-  await page.route("**/api/owner/places/*", (route) => route.abort());
+  await page.route("**/api/owner/places/*/verdict", (route) => route.abort());
   await button(page, "Da giudicare").click();
   await expect(page.getByRole("alert").filter({ hasText: "Modifica non salvata" })).toBeVisible();
   await expect(button(page, "Consigliato")).toHaveAttribute("aria-pressed", "true");
-  await page.unroute("**/api/owner/places/*");
+  await page.unroute("**/api/owner/places/*/verdict");
   await page.goto(GUEST_PATH);
   await expect(page.locator(".menu").getByText(name)).toBeVisible();
   await remove(page, [id]);
@@ -130,4 +130,54 @@ test("nothing is wider than the screen, and the actions stay in reach", async ({
   }).toPass({ timeout: 3000 });
   await manage(page, "Aggiungi posto");
   expect(await fits()).toBe(true);
+});
+
+test("a verdict keeps texts written elsewhere, and the form waits for it", async ({
+  page,
+}, info) => {
+  await logIn(page);
+  const name = `Altrove ${info.testId.slice(-4)}-${info.project.name}`;
+  const body = { name, lat: -43, lng: -71, verdict: "recommended", review: "vecchio" };
+  const id = await create(page, "/api/owner/places", body);
+  await page.reload();
+  await openPlace(page, name);
+  await page.evaluate(
+    async ([url, json]) => {
+      const headers = { "Content-Type": "application/json" };
+      await fetch(url!, { method: "PUT", headers, body: json! });
+    },
+    [`/api/owner/places/${id}`, JSON.stringify({ ...body, review: "nuovo" })],
+  );
+
+  await page.route("**/api/owner/places/*/verdict", async (route) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.continue();
+  });
+  await button(page, "Non mi ha convinto").click();
+  await button(page, "Tutti i posti").click(); // Closing the place does not lift the wait.
+  await openPlace(page, name);
+  await expect(button(page, "Modifica")).toHaveAttribute("aria-disabled", "true");
+  await button(page, "Modifica").dispatchEvent("click");
+  await expect(page.getByLabel("Recensione")).toHaveCount(0);
+  await expect(button(page, "Modifica")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.getByText("nuovo", { exact: true })).toBeVisible();
+  await button(page, "Modifica").click();
+  await expect(page.getByLabel("Recensione")).toHaveValue("nuovo");
+  await expect(page.getByLabel("Non mi ha convinto")).toBeChecked();
+  await remove(page, [id]);
+});
+
+test("staying after a long jump back still leaves the list one tap away", async ({ page }) => {
+  await page.goto("about:blank");
+  await logIn(page);
+  await openPlace(page, "Trattoria Immaginaria");
+  await button(page, "Modifica").click();
+  await page.getByLabel("Recensione").fill("bozza");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.evaluate(() => history.go(-2));
+  await expect.poll(() => page.evaluate(() => history.state.depth)).toBe(1);
+  await expect(page.getByLabel("Recensione")).toHaveValue("bozza");
+  page.once("dialog", (dialog) => dialog.accept());
+  await button(page, "Posti").click();
+  await expect(page.locator(".menu")).toBeVisible();
 });

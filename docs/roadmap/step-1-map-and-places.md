@@ -52,8 +52,8 @@ lighter map, the new list features, the review import and the new look:
 
 | Check | Boundary | Result |
 | --- | --- | --- |
-| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 120 passed |
-| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap except where a test stalls it | 116 passed |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 122 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap except where a test stalls it | 127 passed, 1 skipped on purpose |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |
 
@@ -79,7 +79,13 @@ and was corrected. Nobody has reviewed these last corrections separately.
 
 Three agents then worked at the same time on the map with names (FR-013), distance and places to try
 (FR-014, FR-015), and passport and place links (FR-016, FR-017). A fourth context joined their work,
-ran every check again and corrected the late streets. The review import (FR-010) and the new look (FR-018) followed. No separate review of this work yet.
+ran every check again and corrected the late streets. The review import (FR-010) and the new look (FR-018) followed.
+
+One agent with a separate context then reviewed all the work of that day. It found eight problems:
+two ways for a verdict to bring back old texts or old values, an import that lost choices or its
+count when interrupted, dishes and tastes emptied by a filter, a wrong step back after refusing to
+leave, and names missing on large sharp screens. All were corrected and covered by tests; nobody has
+reviewed these corrections separately.
 
 Not run: anything on a real Cloudflare account, Safari, a real phone, HEIC photos, an
 accessibility audit, and a large number of places.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import type { OwnerPlace, Verdict } from "../../shared/place";
   import { explain, ownerApi } from "../api";
   import { focusHeading } from "../focus";
@@ -8,33 +9,44 @@
 
   interface Props {
     known: OwnerPlace[];
-    onimported: (added: number) => Promise<void>;
+    /** The page may already be closed when the answer arrives. */
+    onimported: (googleKeys: string[], isOpen: () => boolean) => Promise<void>;
+    /** Some places may have been added: read the list again. */
+    onfailed: () => Promise<void>;
+    onedited: (hasUnsavedEdits: boolean) => void;
     oncancel: () => void;
   }
-  let { known, onimported, oncancel }: Props = $props();
+  let { known, onimported, onfailed, onedited, oncancel }: Props = $props();
 
   type Row = Candidate & { chosen: boolean; verdict: Verdict; similarTo: string };
   let rows = $state<Row[]>([]);
   let skipped = $state.raw<string[]>([]);
   let importedBefore = $state(0);
+  const sent = new Set<string>();
+  let isOpen = true;
+  onDestroy(() => (isOpen = false));
   let isRead = $state(false);
   let busy = $state(false);
   let error = $state("");
 
   const PER_REQUEST = 40; // The free plan limits the queries of one request.
 
-  const chosen = $derived(rows.filter((row) => row.chosen));
+  // After a failure halfway, what was already added leaves the page.
+  const imported = $derived(new Set(known.map((place) => place.googleKey)));
+  const remaining = $derived(rows.filter((row) => !imported.has(row.place.googleKey)));
+  const alreadyImported = $derived(importedBefore + rows.length - remaining.length);
+  const chosen = $derived(remaining.filter((row) => row.chosen));
   const groups = $derived([
-    { title: "Da aggiungere", rows: rows.filter((row) => row.isFood && !row.similarTo) },
+    { title: "Da aggiungere", rows: remaining.filter((row) => row.isFood && !row.similarTo) },
     {
       title: "Forse non sono locali",
       hint: "Google non dice che tipo di posto è. Spunta quelli dove hai mangiato.",
-      rows: rows.filter((row) => !row.isFood && !row.similarTo),
+      rows: remaining.filter((row) => !row.isFood && !row.similarTo),
     },
     {
       title: "Forse ci sono già",
       hint: "Se li spunti, vengono aggiunti come posti separati.",
-      rows: rows.filter((row) => row.similarTo),
+      rows: remaining.filter((row) => row.similarTo),
     },
   ]);
 
@@ -67,6 +79,7 @@
           similarTo: match?.name ?? "",
         }));
       isRead = true;
+      onedited(false);
     } catch {
       error = "Non riesco a leggere questo file. Scaricalo di nuovo da Google in formato zip.";
     } finally {
@@ -81,15 +94,18 @@
     busy = true;
     error = "";
     const places = chosen.map(({ place, verdict }) => ({ ...$state.snapshot(place), verdict }));
-    let added = 0;
+    for (const { googleKey } of places) sent.add(googleKey);
     try {
       for (let from = 0; from < places.length; from += PER_REQUEST) {
-        added += await ownerApi.importPlaces(places.slice(from, from + PER_REQUEST));
+        await ownerApi.importPlaces(places.slice(from, from + PER_REQUEST));
       }
-      await onimported(added);
+      await onimported([...sent], () => isOpen);
     } catch (cause) {
       // Repeating is safe: what was already added is recognized.
-      error = explain(cause, "Importazione non finita. Controlla la connessione e riprova.");
+      await onfailed();
+      if (chosen.length === 0)
+        await onimported([...sent], () => isOpen); // Only the answer was lost.
+      else error = explain(cause, "Importazione non finita. Controlla la connessione e riprova.");
     } finally {
       busy = false;
     }
@@ -116,14 +132,16 @@
 
   <p role="status">
     {#if isRead}
-      {rows.length === 0 ? "Non c'è niente di nuovo." : `Trovati ${countPlaces(rows.length)}.`}
-      {#if importedBefore > 0}Già importati: {importedBefore}.{/if}
+      {remaining.length === 0
+        ? "Non c'è niente di nuovo."
+        : `Trovati ${countPlaces(remaining.length)}.`}
+      {#if alreadyImported > 0}Già importati: {alreadyImported}.{/if}
     {/if}
   </p>
   {#if isRead}
     {#each groups as group (group.title)}
       {#if group.rows.length > 0}
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy} onchange={() => onedited(true)}>
           <legend>{group.title}</legend>
           {#if group.hint}<p class="hint">{group.hint}</p>{/if}
           <ul>
@@ -158,7 +176,7 @@
         Senza nome o posizione, da aggiungere a mano: {skipped.join(", ")}.
       </p>
     {/if}
-    {#if rows.length > 0}
+    {#if remaining.length > 0}
       <p class="hint">Chi ha il link vede solo i posti consigliati.</p>
       <button class="primary" disabled={busy || chosen.length === 0}>
         Aggiungi {countPlaces(chosen.length)}

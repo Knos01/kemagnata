@@ -47,6 +47,8 @@
   let storedWishes = $state.raw<string[]>(isOwner ? [] : readWishes());
   const nearby = new Nearby(); // Outlives the list, so the order survives a look at a place.
   let unknownPlaces = $state<string[]>([]); // Outlives the list, which closes with every place.
+  /** Outlives the open place, which can be closed and opened again before the answer. */
+  let isJudging = $state(false);
   let hasUnsavedEdits = false;
   let notice = $state("");
   let nextNotice = ""; // For the view that opens next.
@@ -167,6 +169,10 @@
 
   function onpopstate(event: PopStateEvent) {
     if (!mayLeave()) {
+      // Back can jump over several entries: the view now stands right after the one reached. An
+      // entry without a view is an address pasted over the page, one step after it.
+      const reached = (event.state as View | null)?.depth ?? view.depth + 1;
+      view = { ...view, depth: reached + 1 };
       history.pushState(view, "");
       return;
     }
@@ -191,7 +197,7 @@
   }
 
   function openForm(id: string | null) {
-    if (!mayLeave()) return;
+    if ((id && isJudging) || !mayLeave()) return;
     if (id) navigate({ name: "form", id });
     else openBeside({ name: "form", id });
     scrollTo({ top: 0 });
@@ -213,15 +219,27 @@
     else history.back();
   }
 
-  async function imported(added: number) {
+  async function imported(googleKeys: string[], isOpen: () => boolean) {
     await load();
-    if (view.name !== "import") return; // The owner is already elsewhere.
+    if (!isOpen()) return; // The owner is already elsewhere.
+    hasUnsavedEdits = false;
+    // Counted in the list: after a lost answer the page cannot know what was saved.
+    const added = (places as OwnerPlace[]).filter(
+      ({ googleKey }) => googleKey && googleKeys.includes(googleKey),
+    ).length;
     nextNotice =
       notice || (added === 0 ? "Nessun posto nuovo." : `Importati: ${countPlaces(added)}.`);
     history.back();
   }
 
-  async function judged(id: string, verdict: Verdict) {
+  async function judge(id: string, verdict: Verdict) {
+    if (isJudging) return;
+    isJudging = true;
+    try {
+      await ownerApi.setVerdict(id, verdict);
+    } finally {
+      isJudging = false;
+    }
     // Shown at once, as after a save: a later edit must not bring the old verdict back.
     places = places.map((place) => (place.id === id ? { ...place, verdict } : place));
     await load();
@@ -345,6 +363,8 @@
         <GoogleImport
           known={places as OwnerPlace[]}
           onimported={imported}
+          onfailed={load}
+          onedited={(isDirty) => (hasUnsavedEdits = isDirty)}
           oncancel={() => history.back()}
         />
       {:catch}
@@ -363,7 +383,8 @@
           onback={() => history.back()}
           onshare={() => sharePlace(selected)}
           onedit={() => openForm(selected.id)}
-          onjudged={judged}
+          {isJudging}
+          onjudge={judge}
           onchanged={load}
           onedited={(isDirty) => (hasUnsavedEdits = isDirty)}
           ondeleted={deleted}
@@ -374,7 +395,6 @@
     {:else if view.name === "taste" && !isOwner}
       <TastePanel
         {places}
-        {visible}
         {votes}
         bind:unknown={unknownPlaces}
         onvote={vote}
@@ -389,7 +409,7 @@
         onlogout={logOut}
       />
     {:else}
-      <FilterBar {places} {isOwner} wishCount={wishes.length} bind:filters />
+      <FilterBar {places} {isOwner} {wishes} bind:filters />
       <PlaceList
         places={visible}
         total={places.length}

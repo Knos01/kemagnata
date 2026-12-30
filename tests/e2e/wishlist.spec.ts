@@ -126,3 +126,14 @@ test("the owner does not see the marks", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Ramen Inventato" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Voglio andarci" })).toHaveCount(0);
 });
+
+test("the dishes count the marked places while only those are shown", async ({ page }) => {
+  await page.goto(GUEST_PATH);
+  await flag(page, "Ramen Inventato").click();
+  await flag(page, "Tasca de Fantasia").click();
+  await onlyWished(page).click();
+  const dishes = page.getByRole("group", { name: "Cucina" });
+  await expect(dishes.getByRole("button")).toHaveCount(2);
+  await dishes.getByRole("button", { name: "ramen, 1 posto" }).click();
+  await expect(page.locator(".menu li")).toHaveCount(1);
+});

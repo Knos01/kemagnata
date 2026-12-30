@@ -8,11 +8,11 @@
   interface Props {
     places: (GuestPlace | OwnerPlace)[];
     isOwner: boolean;
-    /** How many shared places the guest marked. */
-    wishCount: number;
+    /** The shared places the guest marked. */
+    wishes: string[];
     filters: Filters;
   }
-  let { places, isOwner, wishCount, filters = $bindable() }: Props = $props();
+  let { places, isOwner, wishes, filters = $bindable() }: Props = $props();
 
   const unique = (values: string[]) =>
     [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "it"));
@@ -40,7 +40,10 @@
   let showsAllDishes = $state(false);
   // Counted among the places that pass the other filters, so that no dish leads to an empty list.
   const dishes = $derived.by(() => {
-    const found = passport(places.filter((p) => matches(p, { ...filters, cuisine: "" }))).cuisine;
+    const others = { ...filters, cuisine: "" };
+    const found = passport(
+      places.filter((place) => matches(place, others, (id) => wishes.includes(id))),
+    ).cuisine;
     const isListed = found.some(({ label }) => sameLabel(label, filters.cuisine));
     return !filters.cuisine || isListed ? found : [...found, { label: filters.cuisine, count: 0 }];
   });
@@ -149,7 +152,7 @@
       aria-pressed={filters.wished}
       onclick={() => (filters.wished = !filters.wished)}
     >
-      Solo dove voglio andare ({wishCount})
+      Solo dove voglio andare ({wishes.length})
     </button>
     {#if filters.wished}
       <p class="hint">I segni restano su questo dispositivo. Non li vede nessun altro.</p>

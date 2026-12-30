@@ -29,6 +29,9 @@ export const placeInputSchema = z.object({
 });
 export type PlaceInput = z.infer<typeof placeInputSchema>;
 
+/** Changed alone, so that a page opened long ago cannot bring old texts back. */
+export const verdictInputSchema = z.object({ verdict: z.enum(VERDICTS) });
+
 /** Places chosen from a Google Maps export. The key recognizes them at the next import. */
 export const importSchema = z.object({
   places: z

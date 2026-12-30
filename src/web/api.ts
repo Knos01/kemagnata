@@ -3,6 +3,7 @@ import type {
   ImportedPlace,
   OwnerPlace,
   PlaceInput,
+  Verdict,
   VisitInput,
 } from "../shared/place";
 
@@ -60,12 +61,11 @@ export const ownerApi = {
   },
   photoUrl: (id: string) => `/api/owner/photos/${id}`,
   createPlace: (input: PlaceInput) => create("/api/owner/places", input),
-  /** Returns how many were added; the others were already there. */
-  importPlaces: async (places: ImportedPlace[]) => {
-    const response = await request("POST", "/api/owner/import", { places });
-    return ((await response.json()) as { added: number }).added;
-  },
+  /** Places imported before are left as they are. */
+  importPlaces: (places: ImportedPlace[]) => request("POST", "/api/owner/import", { places }),
   updatePlace: (id: string, input: PlaceInput) => request("PUT", `/api/owner/places/${id}`, input),
+  setVerdict: (id: string, verdict: Verdict) =>
+    request("PUT", `/api/owner/places/${id}/verdict`, { verdict }),
   deletePlace: (id: string) => request("DELETE", `/api/owner/places/${id}`),
   createVisit: (placeId: string, input: VisitInput) =>
     create(`/api/owner/places/${placeId}/visits`, input),

@@ -141,6 +141,7 @@ test.each([
   ["GET", "/api/owner/photos/x"],
   ["POST", "/api/owner/places"],
   ["PUT", "/api/owner/places/x"],
+  ["PUT", "/api/owner/places/x/verdict"],
   ["DELETE", "/api/owner/places/x"],
   ["POST", "/api/owner/places/x/visits"],
   ["PUT", "/api/owner/visits/x"],
@@ -256,4 +257,16 @@ test("an import with one wrong place adds none, and needs the login", async () =
   expect(await ownerPlaces()).toEqual([]);
   const noLogin = await call("POST", "/api/owner/import", { places: [good] }, { Cookie: "" });
   expect(noLogin.status).toBe(401);
+});
+
+test("a verdict changes alone, only to a known value and an existing place", async () => {
+  const place = { name: "Osteria", lat: 1, lng: 2, review: "testo", privateNote: "nota" };
+  const id = await create("/api/owner/places", place);
+  const path = `/api/owner/places/${id}/verdict`;
+  expect((await call("PUT", path, { verdict: "recommended", review: "altro" })).status).toBe(204);
+  const [saved] = (await (await call("GET", "/api/owner/places")).json()) as OwnerPlace[];
+  expect(saved).toMatchObject({ ...place, verdict: "recommended" });
+  expect((await call("PUT", path, { verdict: "ottimo" })).status).toBe(400);
+  const missing = "/api/owner/places/x/verdict";
+  expect((await call("PUT", missing, { verdict: "to_judge" })).status).toBe(404);
 });
