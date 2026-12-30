@@ -28,7 +28,7 @@ kept on the local branch `prototype/menu`. The owner's choice comes first.
 | Section | Chosen | Not chosen |
 | --- | --- | --- |
 | Colours | Grape and lime | Tomato and mint; mint and pink |
-| Background | Sky | Starry night; plain |
+| Background | Starry night | Sky; plain |
 | Menu | Tabs, one thing at a time | Large map with a tray; from the city to the place |
 | Filters | Dishes to tap | Pills; a sentence to complete |
 | List | Cards | Compact rows; grouped by city |
@@ -60,6 +60,7 @@ kept on the local branch `prototype/menu`. The owner's choice comes first.
 ## Acceptance or resolution
 
 On 2026-12-30 the owner tried the prototype and chose set A with the dishes and the cards.
+Later that day, after using the site, the owner preferred the starry night to the sky of set A.
 
 ## Implementation and evidence
 
