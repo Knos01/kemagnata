@@ -39,6 +39,10 @@ unused identifier, and add it below. Preserve identifiers across supersession.
 | [AD-028](AD-028-explainable-taste-score.md) | Suggestions come from a small score that explains itself | `web` | accepted (agent) | not applicable | implemented |
 | [AD-029](AD-029-toy-world-in-3d.md) | A toy world in 3D, drawn with the same map library | `web` | accepted (owner and agent) | not applicable | implemented |
 | [AD-030](AD-030-agent-merges-and-deploys-on-request.md) | The agent merges and deploys when the owner asks | none | accepted (owner) | not applicable | implemented |
+| [AD-032](AD-032-sort-by-distance-in-the-browser.md) | "Vicino a me" sorts the list, and the position stays in the browser | `web`, `shared` | accepted (agent) | not applicable | implemented |
+| [AD-033](AD-033-wishlist-stays-in-the-browser.md) | "Voglio andarci" marks stay in the guest's browser | `web`, `shared` | accepted (agent) | not applicable | implemented |
+| [AD-034](AD-034-passport.md) | A passport computed in the browser | `web` | accepted (agent) | not applicable | implemented |
+| [AD-035](AD-035-link-to-one-place.md) | A link to one place, named after the "#" | `web` | accepted (agent) | not applicable | implemented |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`

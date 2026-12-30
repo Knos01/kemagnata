@@ -13,6 +13,8 @@ Requirements: FR-001, FR-002, FR-006, FR-007.
 
 5. The guest says which places they liked. After three answers the page shows how often they agree
    with the owner; from the first liked place it suggests similar ones with the reason (FR-011).
+6. The guest can sort the list by distance (FR-014), mark places to try and see only those (FR-015),
+   narrow the list from the passport (FR-016), or share a link that opens one place (FR-017).
 
 A changed or wrong link explains that a new one is needed. If nothing matches, the page
 suggests fewer filters. If the map service fails, the list keeps working.
