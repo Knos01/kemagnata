@@ -5,6 +5,9 @@
   import { matches, NO_FILTERS } from "../shared/filters";
   import type { Vote, Votes } from "../shared/taste";
   import { readVotes, writeVotes } from "./votes";
+  import { toggleWish } from "../shared/wishes";
+  import { readWishes, WISHES_KEY, writeWishes } from "./wishes";
+  import { Nearby } from "./nearby.svelte";
   import TastePanel from "./components/TastePanel.svelte";
   import { ApiError, explain, guestApi, ownerApi, whenSessionExpires } from "./api";
   import FilterBar from "./components/FilterBar.svelte";
@@ -33,6 +36,8 @@
   let view = $state.raw<View>(LIST);
   let draft = $state.raw<Coordinates | null>(null);
   let votes = $state.raw<Votes>(isOwner ? {} : readVotes());
+  let storedWishes = $state.raw<string[]>(isOwner ? [] : readWishes());
+  const nearby = new Nearby(); // Outlives the list, so the order survives a look at a place.
   let unknownPlaces = $state<string[]>([]); // Outlives the list, which closes with every place.
   let hasUnsavedEdits = false;
   let notice = $state("");
@@ -40,7 +45,12 @@
   let latestLoad = 0;
   let lastSurprise = "";
 
-  const visible = $derived(places.filter((place) => matches(place, filters)));
+  /** A marked place may no longer be shared. */
+  const wishes = $derived(storedWishes.filter((id) => places.some((place) => place.id === id)));
+  // Marks are read only while they narrow the list, so that marking does not redraw the map.
+  const visible = $derived(
+    places.filter((place) => matches(place, filters, (id) => wishes.includes(id))),
+  );
   const selected = $derived(places.find((place) => place.id === view.id) ?? null);
 
   whenSessionExpires(() => {
@@ -84,7 +94,11 @@
     draft = place ? { lat: place.lat, lng: place.lng } : null;
     if (next.name === "list" && previousId) {
       void tick().then(() =>
-        document.querySelector<HTMLElement>(`[data-place="${previousId}"]`)?.focus(),
+        // The row is gone when its mark was just removed from the narrowed list.
+        (
+          document.querySelector<HTMLElement>(`[data-place="${previousId}"]`) ??
+          document.querySelector<HTMLElement>(".only-wished")
+        )?.focus(),
       );
     }
   }
@@ -156,9 +170,16 @@
     writeVotes(votes);
   }
 
-  /** Another tab voted. */
-  function onstorage() {
-    if (!isOwner) votes = readVotes();
+  /** Another tab voted or marked a place. Without a key, everything was cleared. */
+  function onstorage({ key }: StorageEvent) {
+    if (isOwner) return;
+    votes = readVotes();
+    if (key === null || key === WISHES_KEY) storedWishes = readWishes();
+  }
+
+  function wish(id: string) {
+    storedWishes = toggleWish(storedWishes, id);
+    writeWishes(storedWishes);
   }
 
   function clearVotes() {
@@ -182,6 +203,7 @@
       await ownerApi.logOut();
       latestLoad++; // An answer still on its way must not bring the places back.
       places = [];
+      nearby.stop();
       status = "login";
     } catch {
       notice = "Non sei uscito. Controlla la connessione e riprova.";
@@ -245,6 +267,8 @@
           photoUrl={api.photoUrl}
           vote={votes[selected.id]}
           onvote={isOwner ? null : (value) => vote(selected.id, value)}
+          wished={wishes.includes(selected.id)}
+          onwish={isOwner ? null : () => wish(selected.id)}
           onback={() => history.back()}
           onedit={() => openForm(selected.id)}
           onchanged={load}
@@ -253,7 +277,7 @@
         />
       {/key}
     {:else}
-      <FilterBar {places} {isOwner} bind:filters />
+      <FilterBar {places} {isOwner} wishCount={wishes.length} bind:filters />
       {#if visible.length > 1}
         <button class="surprise" onclick={surprise}>Sorprendimi</button>
       {/if}
@@ -268,7 +292,16 @@
           onselect={open}
         />
       {/if}
-      <PlaceList places={visible} total={places.length} {isOwner} onselect={open} />
+      <PlaceList
+        places={visible}
+        total={places.length}
+        {isOwner}
+        {nearby}
+        {wishes}
+        onlyWished={filters.wished}
+        onwish={wish}
+        onselect={open}
+      />
     {/if}
   </main>
   {#if isSessionExpired}

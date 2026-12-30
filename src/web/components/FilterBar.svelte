@@ -6,9 +6,11 @@
   interface Props {
     places: GuestPlace[];
     isOwner: boolean;
+    /** How many shared places the guest marked. */
+    wishCount: number;
     filters: Filters;
   }
-  let { places, isOwner, filters = $bindable() }: Props = $props();
+  let { places, isOwner, wishCount, filters = $bindable() }: Props = $props();
 
   const unique = (values: string[]) =>
     [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "it"));
@@ -24,7 +26,10 @@
     { key: "tag", label: "Tag", values: unique(places.flatMap((p) => p.tags)) },
   ] as const);
   const activeCount = $derived(
-    Object.entries(filters).filter(([key, value]) => key !== "text" && Boolean(value)).length,
+    // The search text and the marks have their own controls outside the panel.
+    Object.entries(filters).filter(
+      ([key, value]) => key !== "text" && key !== "wished" && Boolean(value),
+    ).length,
   );
 
   function choose(key: (typeof choices)[number]["key"], value: string) {
@@ -77,10 +82,24 @@
         <input type="checkbox" bind:checked={filters.vegan} /> Opzioni vegane
       </label>
       {#if activeCount}
-        <button onclick={() => (filters = { ...NO_FILTERS, text: filters.text })}>
+        <button
+          onclick={() => (filters = { ...NO_FILTERS, text: filters.text, wished: filters.wished })}
+        >
           Togli i filtri
         </button>
       {/if}
     </div>
   </details>
+  {#if !isOwner && places.length > 0}
+    <button
+      class="only-wished"
+      aria-pressed={filters.wished}
+      onclick={() => (filters.wished = !filters.wished)}
+    >
+      Solo dove voglio andare ({wishCount})
+    </button>
+    {#if filters.wished}
+      <p class="hint">I segni restano su questo dispositivo. Non li vede nessun altro.</p>
+    {/if}
+  {/if}
 </search>

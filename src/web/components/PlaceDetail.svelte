@@ -4,6 +4,7 @@
   import { focusHeading } from "../focus";
   import { cityAndCountry, price, VERDICT_LABELS } from "../labels";
   import type { Vote } from "../../shared/taste";
+  import WishButton from "./WishButton.svelte";
   import VoteButtons from "./VoteButtons.svelte";
   import PhotoUpload from "./PhotoUpload.svelte";
   import Visits from "./Visits.svelte";
@@ -14,14 +15,28 @@
     vote: Vote | undefined;
     /** Only guests vote: the owner has the verdict. */
     onvote: ((vote: Vote | null) => void) | null;
+    wished: boolean;
+    /** Only guests mark places to try. */
+    onwish: (() => void) | null;
     onback: () => void;
     onedit: () => void;
     onchanged: () => Promise<void>;
     onedited: (hasUnsavedEdits: boolean) => void;
     ondeleted: (id: string) => void;
   }
-  let { place, photoUrl, vote, onvote, onback, onedit, onchanged, onedited, ondeleted }: Props =
-    $props();
+  let {
+    place,
+    photoUrl,
+    vote,
+    onvote,
+    wished,
+    onwish,
+    onback,
+    onedit,
+    onchanged,
+    onedited,
+    ondeleted,
+  }: Props = $props();
 
   const owned = $derived("verdict" in place ? place : null);
   const directions = $derived(
@@ -91,6 +106,13 @@
   {#if place.review}<p class="review">{place.review}</p>{/if}
   {#if options.length > 0}<p class="options">{options.join(", ")}</p>{/if}
   <p><a href={directions} target="_blank" rel="noreferrer">Apri in Google Maps</a></p>
+
+  {#if onwish}
+    <div class="wish-here">
+      <WishButton {wished} ontoggle={onwish} />
+      <p class="hint">Il segno resta su questo dispositivo. Non lo vede nessun altro.</p>
+    </div>
+  {/if}
 
   {#if onvote}
     <section class="taste">

@@ -52,3 +52,12 @@ test("vegan options also satisfy the vegetarian filter, not the reverse", () => 
 test("a place without a price is left out when a price is requested", () => {
   expect(accepts({ maxPrice: 4 }, { ...place, priceLevel: null })).toBe(false);
 });
+
+test("the marked places narrow the others only when asked", () => {
+  const isWished = (id: string) => id === place.id;
+  const wished = { ...NO_FILTERS, wished: true };
+  expect(matches(place, wished, isWished)).toBe(true);
+  expect(matches({ ...place, id: "2" }, wished, isWished)).toBe(false);
+  expect(matches({ ...place, id: "2" }, NO_FILTERS, isWished)).toBe(true);
+  expect(matches(place, { ...wished, text: "roma" }, isWished)).toBe(false);
+});

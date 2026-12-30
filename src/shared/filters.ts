@@ -11,6 +11,8 @@ export interface Filters {
   vegetarian: boolean;
   vegan: boolean;
   verdict: Verdict | "";
+  /** Only the places the guest marked as "Voglio andarci". */
+  wished: boolean;
 }
 
 export const NO_FILTERS: Filters = {
@@ -24,6 +26,7 @@ export const NO_FILTERS: Filters = {
   vegetarian: false,
   vegan: false,
   verdict: "",
+  wished: false,
 };
 
 /** Lowercase without accents, so "caffe" finds "Caffè". */
@@ -36,7 +39,11 @@ function searchableText(place: GuestPlace): string {
   return normalize([...fields, ...place.occasions, ...place.tags].join(" "));
 }
 
-export function matches(place: GuestPlace | OwnerPlace, filters: Filters): boolean {
+export function matches(
+  place: GuestPlace | OwnerPlace,
+  filters: Filters,
+  isWished: (id: string) => boolean = () => false,
+): boolean {
   const words = normalize(filters.text).split(/\s+/).filter(Boolean);
   const haystack = searchableText(place);
   return (
@@ -51,6 +58,7 @@ export function matches(place: GuestPlace | OwnerPlace, filters: Filters): boole
       (place.priceLevel !== null && place.priceLevel <= filters.maxPrice)) &&
     (!filters.vegetarian || place.vegetarianOptions || place.veganOptions) &&
     (!filters.vegan || place.veganOptions) &&
-    (!filters.verdict || ("verdict" in place && place.verdict === filters.verdict))
+    (!filters.verdict || ("verdict" in place && place.verdict === filters.verdict)) &&
+    (!filters.wished || isWished(place.id))
   );
 }
