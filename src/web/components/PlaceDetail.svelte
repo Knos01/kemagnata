@@ -3,19 +3,25 @@
   import { explain, ownerApi } from "../api";
   import { focusHeading } from "../focus";
   import { cityAndCountry, price, VERDICT_LABELS } from "../labels";
+  import type { Vote } from "../../shared/taste";
+  import VoteButtons from "./VoteButtons.svelte";
   import PhotoUpload from "./PhotoUpload.svelte";
   import Visits from "./Visits.svelte";
 
   interface Props {
     place: GuestPlace | OwnerPlace;
     photoUrl: (id: string) => string;
+    vote: Vote | undefined;
+    /** Only guests vote: the owner has the verdict. */
+    onvote: ((vote: Vote | null) => void) | null;
     onback: () => void;
     onedit: () => void;
     onchanged: () => Promise<void>;
     onedited: (hasUnsavedEdits: boolean) => void;
     ondeleted: (id: string) => void;
   }
-  let { place, photoUrl, onback, onedit, onchanged, onedited, ondeleted }: Props = $props();
+  let { place, photoUrl, vote, onvote, onback, onedit, onchanged, onedited, ondeleted }: Props =
+    $props();
 
   const owned = $derived("verdict" in place ? place : null);
   const directions = $derived(
@@ -85,6 +91,13 @@
   {#if place.review}<p class="review">{place.review}</p>{/if}
   {#if options.length > 0}<p class="options">{options.join(", ")}</p>{/if}
   <p><a href={directions} target="_blank" rel="noreferrer">Apri in Google Maps</a></p>
+
+  {#if onvote}
+    <section class="taste">
+      <h3>L'hai provato?</h3>
+      <div class="actions"><VoteButtons {vote} {onvote} /></div>
+    </section>
+  {/if}
 
   {#if owned}
     {#if owned.privateNote}

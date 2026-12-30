@@ -12,5 +12,7 @@
 | Occasion | What a place is good for, from a short fixed list. | FR-007 |
 | Tag | A free label chosen by the owner. | FR-007 |
 | Owner | The one person who writes and sees everything. | FR-003 |
+| Vote | Whether a guest liked a recommended place. It stays in their browser. | FR-011 |
+| Affinity | The share of voted places that the guest liked. | FR-011 |
 | Guest | Anyone who opens the secret link. | FR-001 |
 | Secret link | The address that lets guests in. Whoever has it can forward it. | FR-001 |

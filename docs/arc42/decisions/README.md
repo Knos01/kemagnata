@@ -35,6 +35,8 @@ unused identifier, and add it below. Preserve identifiers across supersession.
 | [AD-024](AD-024-delivery-authority.md) | Who approves, merges and deploys | none | accepted (agent) | not applicable | implemented |
 | [AD-025](AD-025-fast-first-load.md) | The list appears before the map; unchanging files stay cached | `web`, `worker` | accepted (agent) | not applicable | implemented |
 | [AD-026](AD-026-views-in-browser-history.md) | Views are browser history entries, and a login can interrupt a form | `web` | accepted (agent) | not applicable | implemented |
+| [AD-027](AD-027-votes-stay-in-the-browser.md) | Guest votes stay in the guest's browser | `web` | accepted (owner) | not applicable | implemented |
+| [AD-028](AD-028-explainable-taste-score.md) | Suggestions come from a small score that explains itself | `web` | accepted (agent) | not applicable | implemented |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`
