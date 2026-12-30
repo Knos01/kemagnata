@@ -23,7 +23,7 @@ API, pages, database schema, tests, CI and deployment runbook.
 
 ## Non-goals
 
-Google Maps import, address search, free-form questions, offline use.
+Google Maps photos (reviews were brought forward by the owner on 2026-12-30), address search, free-form questions, offline use.
 
 ## Exit criteria
 
@@ -33,6 +33,9 @@ Google Maps import, address search, free-form questions, offline use.
 | Every owner address refuses requests without login | met locally |
 | Places, visits and photos can be added, corrected and removed | met locally; photos can be added and removed |
 | Search and every filter narrow map and list | met locally |
+| Map with names, distance, places to try, passport and place links (added on 2026-12-30) | met locally with invented places |
+| Playful, modern look with tabs, chosen by the owner on a prototype (added on 2026-12-30) | met locally |
+| Google Maps reviews are imported once, without overwriting edits (added on 2026-12-30) | met locally with invented files; not tried on a real export |
 | A guest compares tastes and gets suggestions with a reason (added on 2026-12-30) | met locally with invented places |
 | Usable at phone and desktop size | met in Chromium; not tried on a real phone or Safari |
 | Deployed to the owner's account and tried by the owner | not started |
@@ -44,13 +47,13 @@ OD-005 (backup) and OD-008 (home area), both resolved by the owner on 2026-12-30
 
 ## Validation and evidence
 
-Run on 2026-12-30 on Windows 11 with Node.js 22.23, on the working tree of the 3D
-map after its review:
+Run on 2026-12-30 on Windows 11 with Node.js 22.23, on the working tree with the
+lighter map, the new list features, the review import and the new look:
 
 | Check | Boundary | Result |
 | --- | --- | --- |
-| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 67 passed |
-| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap except where a test stalls it | 54 passed |
+| `pnpm test` | Pure rules, and the API on local `workerd`, D1 and R2 | 122 passed |
+| `pnpm test:e2e` | Built app in Chromium at two sizes, local services, real OpenFreeMap except where a test stalls it | 127 passed, 1 skipped on purpose |
 | `pnpm check:types`, `pnpm check:format` | Source files | passed |
 | `wrangler deploy --dry-run` | Packaging only | passed |
 
@@ -73,6 +76,16 @@ data to leave. It found places hidden while the tile server is slow, a camera th
 the overview, and a tap beside the globe that set a position. The tests in `tests/e2e/camera.spec.ts`
 failed before the corrections and pass after them. An older test had been tapping beside the globe
 and was corrected. Nobody has reviewed these last corrections separately.
+
+Three agents then worked at the same time on the map with names (FR-013), distance and places to try
+(FR-014, FR-015), and passport and place links (FR-016, FR-017). A fourth context joined their work,
+ran every check again and corrected the late streets. The review import (FR-010) and the new look (FR-018) followed.
+
+One agent with a separate context then reviewed all the work of that day. It found eight problems:
+two ways for a verdict to bring back old texts or old values, an import that lost choices or its
+count when interrupted, dishes and tastes emptied by a filter, a wrong step back after refusing to
+leave, and names missing on large sharp screens. All were corrected and covered by tests; nobody has
+reviewed these corrections separately.
 
 Not run: anything on a real Cloudflare account, Safari, a real phone, HEIC photos, an
 accessibility audit, and a large number of places.

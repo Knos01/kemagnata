@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { GUEST_PATH, logIn, openPlace } from "./helpers";
+import { GUEST_PATH, logIn, manage, openPlace } from "./helpers";
 
 const TURIN = "Trattoria Immaginaria";
 const TOKYO = "Ramen Inventato";
@@ -31,7 +31,7 @@ function freeArea(page: Page) {
   return {
     left: isWide ? 470 : 50,
     right: width - 50,
-    top: 60,
+    top: 88,
     bottom: height * (isWide ? 1 : 0.55) - (isWide ? 60 : 0),
   };
 }
@@ -92,7 +92,7 @@ test("a form cancelled before the map is ready goes back to the overview", async
   await stallTiles(page);
   await logIn(page);
   await plate(page, TURIN).waitFor({ state: "attached" });
-  await page.getByRole("button", { name: "Aggiungi posto" }).click();
+  await manage(page, "Aggiungi posto");
   await page.waitForTimeout(2500); // The arrival ends meanwhile.
   await page.goBack();
   await expectInTheMiddle(page);
@@ -122,7 +122,7 @@ test("a tap beside the globe does not set a position", async ({ page }) => {
   await showPlaces(page);
   await logIn(page);
   await expectInTheMiddle(page);
-  await page.getByRole("button", { name: "Aggiungi posto" }).click();
+  await manage(page, "Aggiungi posto");
   await page.waitForTimeout(800); // The camera settles.
   const { width, height } = page.viewportSize()!;
   if (width >= 800) await page.mouse.click(width - 30, height - 60);

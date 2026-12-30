@@ -5,14 +5,14 @@ import type {
 } from "maplibre-gl";
 
 /** A toy world: flat bright colours, sugar-cube buildings, few labels. */
-const LAND = "#c3e8a4";
-const WOOD = "#93d17f";
-const SAND = "#ffe3a1";
+const LAND = "#dff3b5";
+const WOOD = "#b4e07c";
+const SAND = "#fff0b8";
 const ICE = "#ffffff";
-const WATER = "#58a6f5";
+const WATER = "#a99bff";
 const ROAD = "#ffffff";
-const INK = "#14204a";
-const BUILDINGS = ["#ffffff", "#ffd75e", "#ffb3c1", "#ffc49b"] as const;
+const INK = "#221347";
+const BUILDINGS = ["#ffffff", "#d8ccff", "#c8f04a", "#ffb8e0"] as const;
 
 const NAME: ExpressionSpecification = ["coalesce", ["get", "name:it"], ["get", "name"]];
 
@@ -96,7 +96,7 @@ export const MAP_STYLE: StyleSpecification = {
       source: "world",
       "source-layer": "park",
       minzoom: 9,
-      paint: { "fill-color": WOOD },
+      paint: { "fill-color": WOOD, "fill-antialias": false },
     },
     {
       id: "water",
@@ -124,7 +124,8 @@ export const MAP_STYLE: StyleSpecification = {
       source: "world",
       "source-layer": "boundary",
       filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
-      paint: { "line-color": "#ffffff", "line-width": 1.5, "line-dasharray": [2, 1.5] },
+      // Not dashed: dashes need a shader of their own, and the map stands still while it compiles.
+      paint: { "line-color": "#ffffff", "line-width": 1 },
     },
     {
       id: "buildings",

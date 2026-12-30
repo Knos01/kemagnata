@@ -10,7 +10,9 @@
 - Affected components: `web`
 - Supersedes / superseded by: replaces the `positron` style of
   [AD-012](AD-012-maplibre-and-openfreemap.md) and the flat markers of
-  [AD-018](AD-018-visual-direction.md); the rest of both records stays valid
+  [AD-018](AD-018-visual-direction.md); the rest of both records stays valid.
+  Flight times, borders and plates changed by [AD-031](AD-031-lighter-map-with-names.md);
+  colours and background by [AD-037](AD-037-playful-modern-look.md)
 
 ## Context and forces
 

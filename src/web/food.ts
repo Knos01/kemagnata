@@ -24,7 +24,20 @@ const FOODS: [RegExp, string][] = [
   [/ital|piemont|roman|trattor|osteri|pasta|tosc|sicil|napol|emilian|liguri|venet|pugl/, "🍝"],
 ];
 
+const NO_FOOD_KNOWN = "🍽️";
+const EATING =
+  /ristorant|restaurant|trattor|osteri|tavern|locanda|bracer|rosticc|gastronom|cucina|kitchen|grill|diner|cafe|food/;
+const FOOD_QUESTION = /food|cibo|meal|pasto|dish|piatt/;
+
+/** A guess from the name and from what Google asked. The owner confirms it. */
+export function looksLikeFood(name: string, questions: string): boolean {
+  const text = normalize(name);
+  return (
+    foodFor(name) !== NO_FOOD_KNOWN || EATING.test(text) || FOOD_QUESTION.test(normalize(questions))
+  );
+}
+
 export function foodFor(cuisine: string): string {
   const text = normalize(cuisine);
-  return FOODS.find(([words]) => words.test(text))?.[1] ?? "🍽️";
+  return FOODS.find(([words]) => words.test(text))?.[1] ?? NO_FOOD_KNOWN;
 }

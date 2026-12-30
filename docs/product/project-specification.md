@@ -17,8 +17,8 @@ places.
 
 ## First-release scope
 
-Map, list, filters, place detail and manual input. Import from Google Maps follows in the next
-step. Works on current phone and computer browsers.
+Map, list, filters, place detail and manual input. Google Maps reviews can be imported;
+photos follow in the next step. Works on current phone and computer browsers.
 
 ## Requirements
 
@@ -35,9 +35,15 @@ All rows come from the owner's answers of 2026-12-29 unless noted.
 | FR-007 | Text search and filters by country, city, cuisine, price, occasion, tag, vegetarian options and vegan options. | confirmed | Every filter narrows map and list. |
 | FR-008 | A place can have several visits, each with date, note and photos. | confirmed | Visits can be added, corrected and removed. |
 | FR-009 | Photos of food and venue, without hidden date or position. | confirmed | A stored photo contains no metadata. |
-| FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed, Step 2 | A repeated import changes nothing that already exists. |
+| FR-010 | Import existing Google Maps reviews and photos quickly; edits here always win. | confirmed; reviews brought forward by the owner on 2026-12-30, photos in Step 2 | A repeated import changes nothing that already exists. |
 | FR-011 | Guests say which recommended places they liked, and see how often they agree with the owner and what else they may like. | confirmed on 2026-12-30 | The votes never leave the browser; every suggestion gives its reason. |
 | FR-012 | The map is in 3D and playful. | confirmed on 2026-12-30 | A globe from afar, raised buildings up close, a dish for each place. |
+| FR-013 | The map moves smoothly and shows the name of each place above its dish. | confirmed on 2026-12-30 | Names never cover each other or another dish; the selected, hovered or focused one is always shown. |
+| FR-014 | Guests and owner can sort the visible places by distance from where they are. | chosen by the agent on 2026-12-30 under the owner's delegation | Each row shows its distance; the position is never sent, stored or logged. |
+| FR-015 | Guests can mark places to try and see only those on list and map. | chosen by the agent on 2026-12-30 under the owner's delegation | The marks survive a reload, never leave the browser, and the owner does not see them. |
+| FR-016 | A passport counts places, cities and countries and shows the most frequent cuisines; each entry narrows map and list. | chosen by the agent on 2026-12-30 under the owner's delegation | Counts cover only the places that person receives; tapping an entry again clears it. |
+| FR-017 | A link opens the map on one recommended place. | chosen by the agent on 2026-12-30 under the owner's delegation | The owner's link is the guest link; hidden, deleted and unknown places give the same message. |
+| FR-018 | The site looks playful but modern, and shows one thing at a time. | confirmed on 2026-12-30 | List, passport, tastes and management are separate tabs, always in reach. |
 
 ## Domain rules and authority
 

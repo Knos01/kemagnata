@@ -11,7 +11,7 @@ export async function submitPassphrase(page: Page) {
 export async function logIn(page: Page) {
   await page.goto("/");
   await submitPassphrase(page);
-  await expect(page.getByRole("button", { name: "Aggiungi posto" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Gestisci" })).toBeVisible();
 }
 
 /** Create through the API, from inside the page so that the session cookie is used. */
@@ -26,6 +26,13 @@ export function create(page: Page, path: string, body: object): Promise<string> 
   );
 }
 
+/** Specs that count the shared places need the others to leave none behind. */
+export function remove(page: Page, placeIds: string[]): Promise<void> {
+  return page.evaluate(async (ids) => {
+    for (const id of ids) await fetch(`/api/owner/places/${id}`, { method: "DELETE" });
+  }, placeIds);
+}
+
 export async function photoCount(page: Page, placeId: string): Promise<number> {
   return page.evaluate(async (id) => {
     const places = (await (await fetch("/api/owner/places")).json()) as {
@@ -38,3 +45,13 @@ export async function photoCount(page: Page, placeId: string): Promise<number> {
 
 export const openPlace = (page: Page, name: string) =>
   page.locator(".menu").getByRole("button", { name }).click();
+
+/** Use one of the owner's actions. */
+export async function manage(page: Page, action: string) {
+  await page.getByRole("button", { name: "Gestisci" }).click();
+  await page.getByRole("button", { name: action }).click();
+}
+
+/** The part of an open place that holds its visits and photos. */
+export const openVisits = (page: Page) =>
+  page.getByRole("button", { name: "Visite e foto" }).click();

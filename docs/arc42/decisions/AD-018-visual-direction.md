@@ -9,6 +9,7 @@
 - Related ODs / experiments / step: Step 1
 - Affected components: `web`
 - Supersedes / superseded by: partly superseded by [AD-029](AD-029-toy-world-in-3d.md)
+  and [AD-037](AD-037-playful-modern-look.md) (colours and list); the fonts stay
 
 ## Context and forces
 

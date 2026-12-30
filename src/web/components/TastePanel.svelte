@@ -6,9 +6,8 @@
   import VoteButtons from "./VoteButtons.svelte";
 
   interface Props {
-    /** Every shared place, and those that pass the filters. */
+    /** Every shared place: the filters belong to another tab. */
     places: GuestPlace[];
-    visible: GuestPlace[];
     votes: Votes;
     /** Places the guest does not know, not to be asked again. */
     unknown: string[];
@@ -16,15 +15,7 @@
     onclear: () => void;
     onselect: (id: string) => void;
   }
-  let {
-    places,
-    visible,
-    votes,
-    unknown = $bindable(),
-    onvote,
-    onclear,
-    onselect,
-  }: Props = $props();
+  let { places, votes, unknown = $bindable(), onvote, onclear, onselect }: Props = $props();
 
   const SHOWN = 3;
   let title = $state<HTMLHeadingElement>();
@@ -32,8 +23,8 @@
 
   const match = $derived(affinity(places, votes));
   const missing = $derived(VOTES_FOR_AFFINITY - match.total);
-  const suggestions = $derived(suggest(visible, places, votes).slice(0, SHOWN));
-  const next = $derived(visible.find((place) => !votes[place.id] && !unknown.includes(place.id)));
+  const suggestions = $derived(suggest(places, places, votes).slice(0, SHOWN));
+  const next = $derived(places.find((place) => !votes[place.id] && !unknown.includes(place.id)));
 
   async function answered() {
     await tick();

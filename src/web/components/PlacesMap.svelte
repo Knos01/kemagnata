@@ -1,19 +1,23 @@
 <script lang="ts">
   import {
     AttributionControl,
+    LngLat,
     LngLatBounds,
     Map as MapLibreMap,
     Marker,
     NavigationControl,
     setWorkerUrl,
+    type VectorTileSource,
     type JumpToOptions,
   } from "maplibre-gl";
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
   import "maplibre-gl/dist/maplibre-gl.css";
   import { onMount, untrack } from "svelte";
   import { mostCentral } from "../central";
-  import { foodFor } from "../food";
+  import { flightDuration, LONGEST_FLIGHT } from "../flight";
   import { MAP_STYLE } from "../map-style";
+  import { prefetchStreets } from "../prefetch";
+  import { dish, Plates } from "../plates";
   import type { Coordinates } from "../../shared/coordinates";
   import type { GuestPlace } from "../../shared/place";
 
@@ -36,6 +40,7 @@
 
   let container: HTMLDivElement;
   let map = $state.raw<MapLibreMap | null>(null);
+  let plates = $state.raw<Plates | null>(null);
   let isArriving = $state(true);
   let wasOnList = true;
   let hasOverview = false;
@@ -44,7 +49,7 @@
 
   /** Keep places inside the part of the map that the panel does not cover. */
   const padding = () => ({
-    top: 60,
+    top: 88, // Room for a plate and its name.
     right: 50,
     bottom: isWide.matches ? 60 : innerHeight * 0.45,
     left: isWide.matches ? 470 : 50,
@@ -53,6 +58,11 @@
   const FAR_APART_DEGREES = 30;
   const TILE_SIZE = 512;
   const TAP_TOLERANCE_PIXELS = 5;
+  const PATIENCE = 1200;
+  /** Sharper than this is hardly visible, but a phone pays for every pixel. */
+  const MAX_PIXEL_RATIO = 2;
+  /** Twice MapLibre's own rate: from the globe to a street in about forty notches instead of ninety. */
+  const WHEEL_ZOOM_RATE = 1 / 200;
 
   /** Every place in view: the globe when they are far apart, a tilted city when they are close. */
   function overview(target: MapLibreMap): Camera {
@@ -85,14 +95,24 @@
     return { center: [lng, lat], zoom: Math.log2(circumference / TILE_SIZE), padding: free };
   }
 
-  function showOverview(target: MapLibreMap, duration: number) {
+  function showOverview(target: MapLibreMap, duration?: number) {
     hasOverview = true;
     travel(target, overview(target), duration);
   }
 
-  function travel(target: MapLibreMap, camera: Camera, duration: number) {
-    if (reducedMotion.matches) target.jumpTo(camera);
-    else target.flyTo({ ...camera, duration });
+  function travel(target: MapLibreMap, camera: Camera, duration?: number) {
+    if (reducedMotion.matches) {
+      target.jumpTo(camera);
+      return;
+    }
+    const start = target.getCenter();
+    const end = LngLat.convert(camera.center ?? start);
+    duration ??= flightDuration(
+      { lat: start.lat, lng: start.lng, zoom: target.getZoom() },
+      { lat: end.lat, lng: end.lng, zoom: camera.zoom ?? target.getZoom() },
+    );
+    container.style.setProperty("--flight", `${duration}ms`);
+    target.flyTo({ ...camera, duration });
   }
 
   onMount(() => {
@@ -102,8 +122,14 @@
       center: [-60, 20], // The world turns once towards the places when it appears.
       zoom: 1,
       maxPitch: 70,
+      // Without a value MapLibre follows the screen, also when the reader zooms the page.
+      pixelRatio: devicePixelRatio > MAX_PIXEL_RATIO ? MAX_PIXEL_RATIO : undefined,
+      fadeDuration: 150,
+      // A push glides further than MapLibre's own 2500 lets it.
+      dragPan: { deceleration: 1600, maxSpeed: 2000 },
       attributionControl: false,
     });
+    instance.scrollZoom.setWheelZoomRate(WHEEL_ZOOM_RATE);
     instance.addControl(new AttributionControl({ compact: true }), "top-right");
     instance.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
     instance.on("click", (event) => {
@@ -116,11 +142,12 @@
     const arrive = () => {
       if (!isArriving) return;
       isArriving = false;
-      if (wasOnList && !hasOverview) showOverview(instance, 2500);
+      if (wasOnList && !hasOverview) showOverview(instance, LONGEST_FLIGHT);
     };
     instance.once("load", arrive);
     // "load" waits for every tile: the places must not depend on a slow tile server.
-    const patience = setTimeout(arrive, 2000);
+    const patience = setTimeout(arrive, PATIENCE);
+    plates = new Plates(instance, (id) => onselect(id));
     map = instance;
     return () => {
       clearTimeout(patience);
@@ -128,28 +155,13 @@
     };
   });
 
-  $effect(() => {
-    if (!map) return;
-    const target = map;
-    const markers = places.map((place) =>
-      new Marker({ element: plate(place), anchor: "bottom", opacityWhenCovered: "0" })
-        .setLngLat([place.lng, place.lat])
-        .addTo(target),
-    );
-    return () => markers.forEach((marker) => marker.remove());
-  });
-
-  $effect(() => {
-    void places; // New markers need the class again.
-    for (const element of container.querySelectorAll<HTMLElement>(".plate[data-id]")) {
-      element.classList.toggle("selected", element.dataset.id === selectedId);
-    }
-  });
+  $effect(() => plates?.show(places));
+  $effect(() => plates?.select(selectedId));
 
   $effect(() => {
     if (!map || !draft) return;
     const element = document.createElement("div");
-    element.className = "plate draft";
+    element.className = "plate draft in-front";
     element.append(dish("📍"));
     const marker = new Marker({ element, anchor: "bottom" })
       .setLngLat([draft.lng, draft.lat])
@@ -181,15 +193,16 @@
         animate: !reducedMotion.matches,
       });
     } else if (selected) {
+      prefetchStreets(selected, target.getSource<VectorTileSource>("world")?.tiles?.[0]);
       const camera = {
         center: [selected.lng, selected.lat] as [number, number],
         zoom: 16,
         pitch: 60,
       };
-      travel(target, { ...camera, bearing: -25, padding: padding() }, 2200);
+      travel(target, { ...camera, bearing: -25, padding: padding() });
     } else if (!wasOnList) {
-      if (cameraBefore) travel(target, cameraBefore, 1600);
-      else untrack(() => showOverview(target, 1600));
+      if (cameraBefore) travel(target, cameraBefore);
+      else untrack(() => showOverview(target));
     }
     wasOnList = isOnList;
   });
@@ -201,29 +214,6 @@
     bearing: target.getBearing(),
     padding: target.getPadding(),
   });
-
-  /** A plate standing on a stick. The outer element belongs to MapLibre, which moves it. */
-  function dish(food: string): HTMLSpanElement {
-    const element = document.createElement("span");
-    element.className = "dish-top";
-    element.setAttribute("aria-hidden", "true");
-    element.textContent = food;
-    return element;
-  }
-
-  function plate(place: GuestPlace): HTMLButtonElement {
-    const element = document.createElement("button");
-    element.type = "button";
-    element.className = "plate";
-    if ("verdict" in place) element.dataset.verdict = String(place.verdict);
-    element.classList.toggle("recent", place.visitedRecently);
-    element.dataset.id = place.id;
-    element.append(dish(foodFor(place.cuisine)));
-    element.setAttribute("aria-label", place.name);
-    element.title = place.name;
-    element.addEventListener("click", () => onselect(place.id));
-    return element;
-  }
 </script>
 
 <div class={["map", { picking, arriving: isArriving }]} bind:this={container}></div>
