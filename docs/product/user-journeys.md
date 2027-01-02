@@ -13,7 +13,7 @@ Requirements: FR-001, FR-002, FR-006, FR-007.
 
 5. The guest says which places they liked. After three answers the page shows how often they agree
    with the owner; from the first liked place it suggests similar ones with the reason (FR-011).
-6. The guest can sort the list by distance (FR-014), mark places to try and see only those (FR-015),
+6. The guest can sort the list by distance (FR-014), mark places they want to go to and see only those (FR-015),
    narrow the list from the passport (FR-016), or share a link that opens one place (FR-017).
 
 A changed or wrong link explains that a new one is needed. If nothing matches, the page
@@ -56,3 +56,33 @@ Reviews without a name or position are listed, to be added by hand.
 
 Requirement: FR-001. The owner replaces the secret as described in
 [the deployment runbook](../operations/deploy.md#change-a-secret). Every old link stops working.
+
+## J-006: A friend contributes
+
+Requirements: FR-020, FR-021, FR-022, FR-023, FR-024. Planned in Step 4.
+
+1. For a new place, the friend gives name, position, a signature and a sentence. If the place is
+   already visible, the page opens it instead.
+2. For a recommended place, the friend votes as today and can tap "Fallo sapere" to send the opinion.
+3. Before sending, the page says who will read it and when the signature may appear.
+4. Afterwards the page confirms it, with the words of
+   [AD-040](../arc42/decisions/AD-040-friends-send-suggestions-and-opinions.md).
+
+Beyond a limit nothing is saved, the text stays in the form, and the page says to try again later.
+
+## J-007: The owner goes to a place to try
+
+Requirements: FR-019, FR-020, FR-022. Planned in Step 4.
+
+1. A number on "Gestisci" shows the new messages. The owner adds a suggestion to "Da provare" or
+   deletes it. The owner can also add places to try directly.
+2. The first visit turns the entry into a place "Da giudicare".
+3. If the owner recommends it, guests see it with "suggerito da" and the signature, when a friend
+   proposed it. With any other verdict guests see nothing.
+
+## J-008: The owner saves and restores everything
+
+Requirement: FR-025. Planned in Step 4.
+
+The owner downloads one file with data and photos. Loading it back replaces everything, after a
+check of the file, an offer to download the present state, and a confirmation.

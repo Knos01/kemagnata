@@ -8,7 +8,8 @@
 - Related requirements / quality scenarios: FR-003
 - Related ODs / experiments / step: Step 1
 - Affected components: `web`, `shared`
-- Supersedes / superseded by: none
+- Supersedes / superseded by: to be replaced in part by
+  [AD-042](AD-042-search-places-by-name.md), once implemented
 
 ## Context and forces
 

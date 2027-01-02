@@ -8,7 +8,8 @@
 - Related requirements / quality scenarios: FR-001, FR-002; QA-001
 - Related ODs / experiments / step: Step 1
 - Affected components: `worker`, `web`
-- Supersedes / superseded by: none
+- Supersedes / superseded by: extended by
+  [AD-040](AD-040-friends-send-suggestions-and-opinions.md): guests can also send messages
 
 ## Context and forces
 

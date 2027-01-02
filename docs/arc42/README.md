@@ -33,6 +33,10 @@ flowchart LR
 The Worker is the only way to the data. Browsers are untrusted: every rule about visibility is
 applied in the Worker.
 
+Planned in [Step 4](../roadmap/step-4-places-to-try-and-contributions.md): guests also send
+suggestions and opinions ([AD-040](decisions/AD-040-friends-send-suggestions-and-opinions.md)), and the
+Worker asks a search service for places by name ([AD-042](decisions/AD-042-search-places-by-name.md)).
+
 ## 4. Solution strategy
 
 - One Worker with a database and a private photo store ([AD-007](decisions/AD-007-cloudflare-hosting.md)).
@@ -105,7 +109,7 @@ See the [ADR index](decisions/README.md).
 
 | ID | Stimulus / environment | Required response | Verification / status |
 | --- | --- | --- | --- |
-| QA-001 | A guest reads everything the API offers | No visit date, private note, hidden place, hidden photo or photo metadata | API tests; passing locally |
+| QA-001 | A guest reads everything the API offers | No visit date, private note, hidden place, hidden photo or photo metadata; from Step 4, no place to try, suggestion, opinion or friend's sentence | API tests; passing locally, Step 4 data planned |
 | QA-002 | Someone without a valid session calls any owner address | Status 401 and no change | API tests on every owner route; passing locally |
 | QA-003 | A change is pushed to the public repository | It contains no secret and no real personal data | Diff review before each push; not automated |
 | QA-004 | A guest opens the link on a phone | Map and list are usable at phone size | Browser test at phone size; not tried on a real phone |

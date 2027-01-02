@@ -19,7 +19,7 @@ Bring the owner's existing reviews and photos in quickly, without typing them ag
 On 2026-12-30 the owner asked for the reviews before this step started. They are implemented in Step 1
 ([AD-036](../arc42/decisions/AD-036-import-google-reviews.md)). Photos remain here.
 
-Step 1 is complete, and the owner has a Google Takeout export. The export stays outside the
+Steps 1 and 4 are complete, and the owner has a Google Takeout export. The export stays outside the
 repository.
 
 ## Start decisions

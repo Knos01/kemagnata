@@ -8,7 +8,8 @@
 - Related requirements / quality scenarios: FR-011
 - Related ODs / experiments / step: Step 1, OD-007
 - Affected components: `web`
-- Supersedes / superseded by: none
+- Supersedes / superseded by: extended by
+  [AD-040](AD-040-friends-send-suggestions-and-opinions.md): a guest can choose to send an opinion
 
 ## Context and forces
 
