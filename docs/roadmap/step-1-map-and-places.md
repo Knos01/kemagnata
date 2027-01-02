@@ -1,6 +1,6 @@
 # Step 1: Map and places
 
-Status: active
+Status: complete
 
 ## Intent
 
@@ -38,7 +38,7 @@ Google Maps photos (reviews were brought forward by the owner on 2026-12-30), ad
 | Google Maps reviews are imported once, without overwriting edits (added on 2026-12-30) | met locally with invented files; not tried on a real export |
 | A guest compares tastes and gets suggestions with a reason (added on 2026-12-30) | met locally with invented places |
 | Usable at phone and desktop size | met in Chromium; not tried on a real phone or Safari |
-| Deployed to the owner's account and tried by the owner | not started |
+| Deployed to the owner's account and tried by the owner | moved to [Step 4](step-4-places-to-try-and-contributions.md) by the owner on 2027-01-02 |
 
 ## Exit decisions
 
@@ -94,4 +94,5 @@ No person has reviewed the code.
 
 ## Owner acceptance
 
-Pending.
+Accepted by the owner on 2027-01-02 in the agent conversation, as the app is today and with the limits
+listed above. Publication moved to [Step 4](step-4-places-to-try-and-contributions.md).

@@ -33,6 +33,10 @@ flowchart LR
 The Worker is the only way to the data. Browsers are untrusted: every rule about visibility is
 applied in the Worker.
 
+Planned in [Step 4](../roadmap/step-4-places-to-try-and-contributions.md): guests also send
+suggestions and opinions ([AD-040](decisions/AD-040-friends-send-suggestions-and-opinions.md)), and the
+Worker asks a search service for places by name ([AD-042](decisions/AD-042-search-places-by-name.md)).
+
 ## 4. Solution strategy
 
 - One Worker with a database and a private photo store ([AD-007](decisions/AD-007-cloudflare-hosting.md)).

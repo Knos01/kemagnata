@@ -7,6 +7,9 @@ Nothing is deployed yet.
 
 ## Backup and recovery
 
+A button to download and restore everything, photos included, is planned
+([AD-043](../arc42/decisions/AD-043-full-backup-and-restore.md)). Until then:
+
 Once a month, by hand (OD-005 in the [register](../open-decisions.md)). Not yet tried.
 
 - **Data:** on the free plan, Cloudflare documents recovery of a D1 database to any minute of the

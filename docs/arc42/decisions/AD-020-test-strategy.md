@@ -8,7 +8,7 @@
 - Related requirements / quality scenarios: QA-001, QA-002
 - Related ODs / experiments / step: Step 1
 - Affected components: cross-cutting
-- Supersedes / superseded by: none
+- Supersedes / superseded by: extended by [AD-044](AD-044-browser-tests-with-webkit.md)
 
 ## Context and forces
 

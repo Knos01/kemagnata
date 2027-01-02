@@ -12,7 +12,11 @@
 | Occasion | What a place is good for, from a short fixed list. | FR-007 |
 | Tag | A free label chosen by the owner. | FR-007 |
 | Owner | The one person who writes and sees everything. | FR-003 |
-| Vote | Whether a guest liked a recommended place. It stays in their browser. | FR-011 |
+| Vote | Whether a guest liked a recommended place. It stays in their browser unless they send it as an opinion. | FR-011, FR-021 |
+| Place to try ("Da provare") | Somewhere the owner has not eaten yet and wants to. Only the owner sees it. It becomes a place with the first visit. | FR-019 |
+| Suggestion ("Consiglio di un amico") | A guest's signed proposal of a place that is not on their map. Only the owner reads it. It is not a recommendation. | FR-020 |
+| Opinion ("Parere") | What a guest thinks of a recommended place, signed: they recommend it or not, with an optional sentence. Only the owner reads it, and it never changes the verdict. | FR-021 |
+| Signature | The name a guest types on a suggestion or an opinion. It is not proof of identity. | FR-020, FR-021 |
 | Affinity | The share of voted places that the guest liked. | FR-011 |
 | Mark ("Voglio andarci") | A shared place that a guest wants to try. It stays in their browser and is independent of the vote. | FR-015 |
 | Passport | The counts of places, cities, countries and cuisines, computed from the places a person receives. | FR-016 |

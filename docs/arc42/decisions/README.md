@@ -47,6 +47,12 @@ unused identifier, and add it below. Preserve identifiers across supersession.
 | [AD-036](AD-036-import-google-reviews.md) | Reviews imported from a Google Takeout file, read in the browser | `web`, `worker`, `database`, `shared` | accepted (agent) | not applicable | implemented |
 | [AD-037](AD-037-playful-modern-look.md) | Playful and modern: grape, lime, tabs, dishes and cards | `web` | accepted (owner) | not applicable | implemented |
 | [AD-038](AD-038-google-maps-by-name.md) | Open Google Maps on the place, not on its coordinates | `web` | accepted (owner) | not applicable | implemented |
+| [AD-039](AD-039-places-to-try.md) | The owner keeps a private list of places to try | `worker`, `web`, `database`, `shared` | accepted (owner) | not applicable | planned |
+| [AD-040](AD-040-friends-send-suggestions-and-opinions.md) | Friends send suggestions and opinions that only the owner reads | `worker`, `web`, `database`, `shared` | accepted (owner) | not applicable | planned |
+| [AD-041](AD-041-limits-on-guest-messages.md) | Strict limits on what guests can send | `worker`, `database` | accepted (owner) | not applicable | planned |
+| [AD-042](AD-042-search-places-by-name.md) | Search a place by name with Geoapify, after a trial | `worker`, `web` | accepted (owner and agent) | not applicable | planned |
+| [AD-043](AD-043-full-backup-and-restore.md) | One file to download everything and load it back | `worker`, `web`, `database`, `photo-store` | accepted (owner and agent) | not applicable | planned |
+| [AD-044](AD-044-browser-tests-with-webkit.md) | Browser tests also run on the engine of Safari | cross-cutting | accepted (owner) | not applicable | planned |
 
 Every record names its `Affected components` with identifiers from the
 [building-block view](../README.md#5-building-block-view), or `cross-cutting`

@@ -1,7 +1,7 @@
 # Project specification
 
 - Product: Kemagnata
-- Updated: 2026-12-29
+- Updated: 2027-01-02
 - Baseline status: summary accepted by the owner; see [acceptance](#open-questions-and-acceptance)
 - Implementation status: owned by the [roadmap](../roadmap.md)
 - Owner/decision authority: the repository owner
@@ -13,7 +13,7 @@ advice, and there is no easy way to filter, complete or share them. The project 
 owner can answer "where should I eat in…?" by sending one link.
 
 Users are one **owner**, who writes and sees everything, and **guests**, who read recommended
-places.
+places and, from Step 4, can send suggestions and opinions to the owner.
 
 ## First-release scope
 
@@ -44,6 +44,13 @@ All rows come from the owner's answers of 2026-12-29 unless noted.
 | FR-016 | A passport counts places, cities and countries and shows the most frequent cuisines; each entry narrows map and list. | chosen by the agent on 2026-12-30 under the owner's delegation | Counts cover only the places that person receives; tapping an entry again clears it. |
 | FR-017 | A link opens the map on one recommended place. | chosen by the agent on 2026-12-30 under the owner's delegation | The owner's link is the guest link; hidden, deleted and unknown places give the same message. |
 | FR-018 | The site looks playful but modern, and shows one thing at a time. | confirmed on 2026-12-30 | List, passport, tastes and management are separate tabs, always in reach. |
+| FR-019 | The owner keeps a private list of places to try. | confirmed on 2027-01-02; Step 4 | No guest answer reveals it; the first visit turns an entry into a place to judge. |
+| FR-020 | Guests can suggest a new place, signed, without an account. | confirmed on 2027-01-02; Step 4 | Only the owner reads it, and can add it to the places to try or delete it. |
+| FR-021 | Guests can send a signed opinion on a recommended place. | confirmed on 2027-01-02; Step 4 | Nothing leaves the browser without "Fallo sapere"; the verdict does not change. |
+| FR-022 | A suggested place that the owner later recommends says who suggested it. | confirmed on 2027-01-02; Step 4 | Guests see the signature only on recommended places, never the sentence; the page says so before sending. |
+| FR-023 | What guests send is strictly limited. | confirmed on 2027-01-02; Step 4 | Beyond 2 a minute per connection, 20 a day, 30 unread or 300 characters, nothing is saved and the page explains it. |
+| FR-024 | A place can be searched by name when adding or suggesting it. | confirmed on 2027-01-02; Step 4, only if free | Choosing a result fills position, city and country; without the service the other ways work. |
+| FR-025 | The owner downloads everything in one file and can load it back. | confirmed on 2027-01-02; Step 4 | A restored copy has the same data and photos; a broken file changes nothing. |
 
 ## Domain rules and authority
 
@@ -61,7 +68,8 @@ See [user journeys](user-journeys.md).
 
 The owner's places, visits, notes and photos are personal data and stay in the owner's Cloudflare
 account. OpenFreeMap serves the map background and receives no place data. Google Maps receives
-the name and city of a place, or its coordinates, only when someone follows a place's Google Maps link. Backup is described in
+the name and city of a place, or its coordinates, only when someone follows a place's Google Maps link. From Step 4, friends' messages with their signatures are
+stored there too, and the text of a name search reaches the search service. Backup is described in
 [operations](../operations/README.md).
 
 ## Quality requirements
@@ -81,13 +89,17 @@ See [arc42 section 10](../arc42/README.md#10-quality-requirements).
 ## Non-goals and deferred work
 
 - Free-form questions answered by AI: deferred to [Step 3](../roadmap/step-3-free-form-questions.md).
-- Several owners, guest accounts and comments by others: not planned. Votes on the server are open
-  as [OD-007](../open-decisions.md).
+- Several owners, maps for friends, guest accounts and published comments by others: not planned.
+  Friends' messages are read by the owner only
+  ([AD-040](../arc42/decisions/AD-040-friends-send-suggestions-and-opinions.md)).
 - Writing back to Google Maps, native apps and offline input: not planned.
 
 ## Open questions and acceptance
 
 Open questions are in the [register](../open-decisions.md).
+
+On 2027-01-02 the owner answered four more rounds of questions about the next features (FR-019 to
+FR-025) and asked for them before the site goes online.
 
 On 2026-12-29 the owner answered four rounds of questions, received a summary of these
 requirements, and told the agent to start and proceed without further questions. That accepts
