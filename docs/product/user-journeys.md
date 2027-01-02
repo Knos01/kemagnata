@@ -13,7 +13,7 @@ Requirements: FR-001, FR-002, FR-006, FR-007.
 
 5. The guest says which places they liked. After three answers the page shows how often they agree
    with the owner; from the first liked place it suggests similar ones with the reason (FR-011).
-6. The guest can sort the list by distance (FR-014), mark places to try and see only those (FR-015),
+6. The guest can sort the list by distance (FR-014), mark places they want to go to and see only those (FR-015),
    narrow the list from the passport (FR-016), or share a link that opens one place (FR-017).
 
 A changed or wrong link explains that a new one is needed. If nothing matches, the page
@@ -65,7 +65,8 @@ Requirements: FR-020, FR-021, FR-022, FR-023, FR-024. Planned in Step 4.
    already visible, the page opens it instead.
 2. For a recommended place, the friend votes as today and can tap "Fallo sapere" to send the opinion.
 3. Before sending, the page says who will read it and when the signature may appear.
-4. Afterwards the page says "Inviato, lo vedrà solo chi gestisce la mappa".
+4. Afterwards the page confirms it, with the words of
+   [AD-040](../arc42/decisions/AD-040-friends-send-suggestions-and-opinions.md).
 
 Beyond a limit nothing is saved, the text stays in the form, and the page says to try again later.
 

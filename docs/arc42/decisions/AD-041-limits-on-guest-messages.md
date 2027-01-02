@@ -29,12 +29,18 @@ Suggestions and opinions share these limits: 2 a minute for each connection, 20 
 unread at most, and 300 characters for each sentence. Beyond a limit nothing is saved, and the page
 says to try again later.
 
+The daily, unread and length limits are exact and checked in the database; the daily count includes
+messages deleted that day. The limit per minute is best effort. Guests' name searches
+([AD-042](AD-042-search-places-by-name.md)) have their own limits, chosen by the agent: 10 a minute
+for each connection, best effort, and 300 a day in total, exact.
+
 ## Consequences
 
 - One person can use up the daily limit for everybody. The owner can then change the secret link.
-- Cloudflare documents its rate limiting binding as approximate and separate for each location, so the
-  daily and unread limits are counted in the database.
+- Cloudflare documents its rate limiting binding as approximate and separate for each location,
+  which is enough only for the limits per minute.
 - Its documentation does not say whether the free plan includes that binding; check it before use.
+  Without it the limits per minute are dropped and the exact ones remain.
 - No address of a guest is stored.
 
 ## Acceptance or resolution

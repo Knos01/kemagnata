@@ -36,7 +36,8 @@ not receive the visitor's address.
 
 - The owner must create a free account and add its key as a secret.
 - The searched text reaches Geoapify, and the page must credit Geoapify and OpenStreetMap.
-- Guests' searches use the same free allowance and need a limit.
+- Guests' searches use the same free allowance, within the limits of
+  [AD-041](AD-041-limits-on-guest-messages.md).
 - Without a key, or when the service fails, the present ways keep working.
 - Sources read on 2027-01-02: [prices](https://www.geoapify.com/pricing/),
   [terms](https://www.geoapify.com/terms-and-conditions/) and

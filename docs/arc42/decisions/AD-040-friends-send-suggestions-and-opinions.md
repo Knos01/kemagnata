@@ -35,16 +35,18 @@ taps "Fallo sapere". An opinion never changes the verdict.
 
 If the owner later recommends a suggested place, guests see "suggerito da" with the signature. This is
 the only new field of the guest answer; the sentence is never published. The page says all this
-before sending, and afterwards "Inviato, lo vedrà solo chi gestisce la mappa".
+before sending. Afterwards it says "Inviato, lo vedrà solo chi gestisce la mappa" for an opinion, and
+"Inviato a chi gestisce la mappa" for a suggestion, whose signature may appear later.
 
 If a suggested place is already visible, the page shows it instead. If the owner has it but hides it,
-the answer to the guest is the same as for any new place.
+the answer to the guest is the same as for any new place. The owner sees which place it matches and
+does not add it twice: they can attach the signature to the existing place, or delete the suggestion.
 
 ## Consequences
 
 - A signature is not proof of identity: anyone with the link can write any name.
-- The site now stores data about other people. The owner can delete each message with its signature;
-  a friend who wants a change or a deletion asks the owner.
+- The site now stores data about other people. The owner can delete each message with its signature,
+  and can remove a signature that already passed to a place to try or to a place. A friend who wants a change or a deletion asks the owner.
 - New messages appear as a number on "Gestisci"; no email is sent.
 - Publishing suggestions or opinions needs a new decision.
 

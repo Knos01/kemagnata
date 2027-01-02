@@ -109,7 +109,7 @@ See the [ADR index](decisions/README.md).
 
 | ID | Stimulus / environment | Required response | Verification / status |
 | --- | --- | --- | --- |
-| QA-001 | A guest reads everything the API offers | No visit date, private note, hidden place, hidden photo or photo metadata | API tests; passing locally |
+| QA-001 | A guest reads everything the API offers | No visit date, private note, hidden place, hidden photo or photo metadata; from Step 4, no place to try, suggestion, opinion or friend's sentence | API tests; passing locally, Step 4 data planned |
 | QA-002 | Someone without a valid session calls any owner address | Status 401 and no change | API tests on every owner route; passing locally |
 | QA-003 | A change is pushed to the public repository | It contains no secret and no real personal data | Diff review before each push; not automated |
 | QA-004 | A guest opens the link on a phone | Map and list are usable at phone size | Browser test at phone size; not tried on a real phone |

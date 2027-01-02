@@ -48,7 +48,9 @@ free-form questions, and importing Google photos (Step 2, after this one).
 
 - No guest answer contains a place to try, a suggestion, an opinion or the sentence of a friend.
 - Suggesting a place that the owner hides gives the same answer as suggesting a new one.
-- Each limit refuses the next message without saving it.
+- The daily, unread and length limits refuse the next message without saving it, and the daily limit
+  refuses the next guest search. The limits per minute are best effort.
+- Removing a signature removes it from the message, the place to try and the place.
 - A backup restored into an empty copy gives the same data and photos; a broken or interrupted
   restore keeps the previous data usable.
 - The journeys pass on Chromium and WebKit.
